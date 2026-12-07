@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>සේවාලාභී තෘප්තිමත්භාවය — සජීවී වෙබ් වාර්තාව</title>
+<title>උඩදුම්බර ප්‍රාදේශීය ලේකම් කාර්යාලය — වාර්තා සහ ටෝකන් පද්ධතිය</title>
 <style>
   :root {
     --bg: #f4f7fb;
@@ -14,6 +14,9 @@
     --blue: #155eef;
     --header-bg: #123b68;
     --green: #15803d;
+    --green-bg: #dcfce7;
+    --amber: #b45309;
+    --amber-bg: #fef3c7;
     --red: #b91c1c;
   }
   * { box-sizing: border-box; }
@@ -42,6 +45,31 @@
     font-size: 0.85rem;
     background: rgba(255,255,255,0.08);
   }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    padding: 14px clamp(12px, 4vw, 44px);
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+    flex-wrap: wrap;
+  }
+  .tabs button {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-weight: 650;
+    cursor: pointer;
+    font: inherit;
+  }
+  .tabs button.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+  .view { display: none; }
+  .view.active { display: block; }
   .content {
     max-width: 1200px;
     margin: auto;
@@ -54,17 +82,21 @@
     margin-bottom: 18px;
     align-items: center;
   }
-  select, input[type="date"], .btn {
+  select, input[type="date"], input[type="text"], textarea, .btn {
     border: 1px solid var(--line);
     background: var(--panel);
     color: var(--ink);
-    padding: 10px 14px;
+    padding: 11px 14px;
     border-radius: 10px;
     font: inherit;
-    font-size: 0.92rem;
+    font-size: 0.95rem;
   }
-  .btn { font-weight: 650; cursor: pointer; }
+  input[type="text"], select, textarea { width: 100%; background: var(--bg); }
+  label { display: block; font-weight: 650; margin: 14px 0 6px; }
+  .btn { font-weight: 650; cursor: pointer; background: var(--panel); }
   .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.success { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
   .stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -89,10 +121,10 @@
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 16px;
-    padding: 20px;
+    padding: 22px;
     box-shadow: 0 3px 12px rgba(0,0,0,0.03);
   }
-  .card h3 { margin: 0 0 14px; font-size: 1.05rem; }
+  .card h3 { margin: 0 0 14px; font-size: 1.1rem; }
   .barrow {
     display: grid;
     grid-template-columns: minmax(110px, 1fr) 3fr 75px;
@@ -107,13 +139,9 @@
     border-radius: 99px;
     overflow: hidden;
   }
-  .fill {
-    height: 100%;
-    background: var(--blue);
-    border-radius: 99px;
-  }
+  .fill { height: 100%; background: var(--blue); border-radius: 99px; }
   .tablewrap { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
   th, td {
     text-align: left;
     padding: 11px;
@@ -122,10 +150,63 @@
   }
   th { color: var(--muted); font-weight: 650; }
   .empty { color: var(--muted); padding: 24px; text-align: center; }
+  .token-hero {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .now-box {
+    background: linear-gradient(135deg, #123b68, #155eef);
+    color: #fff;
+    border-radius: 18px;
+    padding: 26px;
+  }
+  .now-box .lbl { font-size: 0.92rem; opacity: 0.88; letter-spacing: 0.03em; }
+  .now-box .big-num { font-size: clamp(2.6rem, 6vw, 4.2rem); font-weight: 800; margin: 8px 0; }
+  .now-box .purpose-pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.16);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 1rem;
+    margin-top: 6px;
+  }
+  .next-box {
+    background: var(--panel);
+    border: 2px solid var(--blue);
+    border-radius: 18px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .next-box .big-num { font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 800; color: var(--blue); margin: 6px 0; }
+  .issued-ticket {
+    margin-top: 16px;
+    padding: 18px;
+    border-radius: 14px;
+    background: var(--green-bg);
+    border: 1px solid #86efac;
+    color: #14532d;
+    display: none;
+  }
+  .issued-ticket.show { display: block; }
+  .pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .pill.waiting { background: var(--amber-bg); color: var(--amber); }
+  .pill.serving { background: var(--green-bg); color: var(--green); }
+  .pill.completed { background: #e2e8f0; color: #475569; }
+  .pill.skipped { background: #fee2e2; color: var(--red); }
   footer { text-align: center; padding: 18px; color: var(--muted); font-size: 0.82rem; }
   @media (max-width: 760px) {
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .grid2 { grid-template-columns: 1fr; }
+    .grid2, .token-hero { grid-template-columns: 1fr; }
   }
   @media print {
     .no-print { display: none !important; }
@@ -136,67 +217,187 @@
 <body>
 <header>
   <div>
-    <h1>සේවාලාභී තෘප්තිමත්භාවය මැනීමේ පද්ධතිය</h1>
-    <p>උඩදුම්බර ප්‍රාදේශීය ලේකම් කාර්යාලය · සජීවී Cloud වාර්තාව</p>
+    <h1>උඩදුම්බර ප්‍රාදේශීය ලේකම් කාර්යාලය</h1>
+    <p>සේවාලාභී තෘප්තිමත්භාවය සහ ප්‍රාදේශීය ලේකම් ටෝකන් පද්ධතිය</p>
   </div>
   <span class="badge" id="syncBadge">සම්බන්ධ වෙමින්...</span>
 </header>
 
+<nav class="tabs no-print">
+  <button class="active" data-tab="tab-satisfaction">📊 තෘප්තිමත්භාවය වාර්තාව</button>
+  <button data-tab="tab-token-register">🎫 ටෝකන් ලියාපදිංචිය</button>
+  <button data-tab="tab-token-view">📺 ටෝකන් දසුන හා පාලනය</button>
+</nav>
+
 <main class="content">
-  <div class="toolbar no-print">
-    <select id="serviceFilter">
-      <option value="">සියලුම සේවා වර්ග</option>
-    </select>
-    <input type="date" id="dateFilter" title="දිනය අනුව පෙරන්න">
-    <button class="btn" id="clearFilters">පෙරහන් ඉවත් කරන්න</button>
-    <button class="btn primary" id="csvBtn">CSV බාගන්න</button>
-    <button class="btn" onclick="window.print()">මුද්‍රණය / PDF</button>
-  </div>
-
-  <div class="stats">
-    <div class="stat"><span>මුළු ප්‍රතිචාර</span><strong id="total">0</strong></div>
-    <div class="stat"><span>තෘප්තිමත්භාවය (4–5)</span><strong id="satisfaction">—</strong></div>
-    <div class="stat"><span>සාමාන්‍ය ලකුණු / 5</span><strong id="average">—</strong></div>
-    <div class="stat"><span>අතෘප්තිමත් (1–2)</span><strong id="dissatisfied">—</strong></div>
-  </div>
-
-  <div class="grid2">
-    <div class="card">
-      <h3>තෘප්තිමත්භාවයේ බෙදාහැරීම</h3>
-      <div id="ratingChart"></div>
+  <!-- TAB 1: SATISFACTION REPORT -->
+  <section id="tab-satisfaction" class="view active">
+    <div class="toolbar no-print">
+      <select id="serviceFilter" style="width:auto;min-width:200px">
+        <option value="">සියලුම සේවා වර්ග</option>
+      </select>
+      <input type="date" id="dateFilter" style="width:auto" title="දිනය අනුව පෙරන්න">
+      <button class="btn" id="clearFilters">පෙරහන් ඉවත් කරන්න</button>
+      <button class="btn primary" id="csvBtn">CSV බාගන්න</button>
+      <button class="btn" onclick="window.print()">මුද්‍රණය / PDF</button>
     </div>
-    <div class="card">
-      <h3>සේවා වර්ග අනුව ප්‍රතිචාර</h3>
-      <div id="serviceChart"></div>
-    </div>
-  </div>
 
-  <div class="card tablewrap">
-    <h3>සේවාලාභී ප්‍රතිචාර ලේඛනය</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>දිනය / වේලාව</th>
-          <th>ලකුණු</th>
-          <th>තෘප්තිය</th>
-          <th>සේවාව</th>
-          <th>බලාසිටි කාලය</th>
-          <th>හේතුව</th>
-          <th>අදහස</th>
-          <th>අමතර පිළිතුරු</th>
-        </tr>
-      </thead>
-      <tbody id="recordsBody"></tbody>
-    </table>
-    <div id="noRecords" class="empty">දත්ත පූරණය වෙමින් පවතී හෝ තවම ප්‍රතිචාර නොමැත.</div>
-  </div>
+    <div class="stats">
+      <div class="stat"><span>මුළු ප්‍රතිචාර</span><strong id="total">0</strong></div>
+      <div class="stat"><span>තෘප්තිමත්භාවය (4–5)</span><strong id="satisfaction">—</strong></div>
+      <div class="stat"><span>සාමාන්‍ය ලකුණු / 5</span><strong id="average">—</strong></div>
+      <div class="stat"><span>අතෘප්තිමත් (1–2)</span><strong id="dissatisfied">—</strong></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>තෘප්තිමත්භාවයේ බෙදාහැරීම</h3>
+        <div id="ratingChart"></div>
+      </div>
+      <div class="card">
+        <h3>සේවා වර්ග අනුව ප්‍රතිචාර</h3>
+        <div id="serviceChart"></div>
+      </div>
+    </div>
+
+    <div class="card tablewrap">
+      <h3>සේවාලාභී ප්‍රතිචාර ලේඛනය</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>දිනය / වේලාව</th>
+            <th>ලකුණු</th>
+            <th>තෘප්තිය</th>
+            <th>සේවාව</th>
+            <th>බලාසිටි කාලය</th>
+            <th>හේතුව</th>
+            <th>අදහස</th>
+            <th>අමතර පිළිතුරු</th>
+          </tr>
+        </thead>
+        <tbody id="recordsBody"></tbody>
+      </table>
+      <div id="noRecords" class="empty">දත්ත පූරණය වෙමින් පවතී හෝ තවම ප්‍රතිචාර නොමැත.</div>
+    </div>
+  </section>
+
+  <!-- TAB 2: TOKEN REGISTRATION -->
+  <section id="tab-token-register" class="view">
+    <div class="grid2">
+      <div class="card">
+        <h3>🎫 ප්‍රාදේශීය ලේකම්තුමා හමුවීමට ටෝකන් නිකුත් කිරීම</h3>
+        <p style="color:var(--muted);margin-top:0">අද දිනය: <b id="todayLabel"></b></p>
+
+        <label for="visitorName">සේවාලාභියාගේ නම (විකල්පයකි)</label>
+        <input type="text" id="visitorName" placeholder="උදා: කේ. ඒ. පෙරේරා">
+
+        <label for="visitPurpose">පැමිණෙන කාරණය *</label>
+        <select id="visitPurpose">
+          <option value="ඉඩම් සම්බන්ධ කටයුතු">ඉඩම් සම්බන්ධ කටයුතු</option>
+          <option value="සුබසාධන / සහනාධාර">සුබසාධන / සහනාධාර</option>
+          <option value="සහතික / ලේඛන අනුමැතිය">සහතික / ලේඛන අනුමැතිය</option>
+          <option value="බලපත්‍ර / අවසර පත්‍ර">බලපත්‍ර / අවසර පත්‍ර</option>
+          <option value="පරිපාලන / ආයතනික කටයුතු">පරිපාලන / ආයතනික කටයුතු</option>
+          <option value="මහජන පැමිණිලි / විමසීම්">මහජන පැමිණිලි / විමසීම්</option>
+          <option value="වෙනත් කාරණයක්">වෙනත් කාරණයක්</option>
+        </select>
+
+        <label for="visitNote">කෙටි සටහනක් (විකල්පයකි)</label>
+        <input type="text" id="visitNote" placeholder="අවශ්‍ය නම් කෙටි විස්තරයක්...">
+
+        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn primary" id="issueTokenBtn">ටෝකන් අංකය නිකුත් කරන්න</button>
+        </div>
+
+        <div class="issued-ticket" id="issuedTicketBox">
+          <div style="font-size:0.9rem;font-weight:700">සාර්ථකව නිකුත් කළ ටෝකනය:</div>
+          <div style="font-size:2.4rem;font-weight:800;margin:4px 0" id="issuedCode">DS-001</div>
+          <div id="issuedDetails" style="font-size:0.95rem"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>අද නිකුත් කළ අවසන් ටෝකන්</h3>
+        <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+          <div class="stat"><span>මුළු ටෝකන්</span><strong id="regTotalTokens">0</strong></div>
+          <div class="stat"><span>දැනට ටෝකනය</span><strong id="regNowToken">—</strong></div>
+          <div class="stat"><span>පෝලිමේ ගණන</span><strong id="regWaitingCount">0</strong></div>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ටෝකනය</th>
+                <th>නම</th>
+                <th>කාරණය</th>
+                <th>තත්ත්වය</th>
+              </tr>
+            </thead>
+            <tbody id="recentTokensBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: LIVE TOKEN VIEW & CONTROL -->
+  <section id="tab-token-view" class="view">
+    <div class="token-hero">
+      <div class="now-box">
+        <div class="lbl">දැනට කැඳවන ටෝකනය (NOW SERVING)</div>
+        <div class="big-num" id="viewNowCode">—</div>
+        <div id="viewNowVisitor" style="font-size:1.05rem;font-weight:600;margin-bottom:4px"></div>
+        <div class="purpose-pill" id="viewNowPurpose">කාරණය: —</div>
+      </div>
+
+      <div class="next-box">
+        <div style="color:var(--muted);font-weight:700">ඊළඟ ටෝකනය (NEXT TOKEN)</div>
+        <div class="big-num" id="viewNextCode">—</div>
+        <div id="viewNextPurpose" style="font-size:1rem;font-weight:600;color:var(--ink)">කාරණය: —</div>
+        <div style="margin-top:10px;color:var(--muted);font-size:0.9rem">
+          පෝලිමේ රැඳී සිටින ගණන: <b id="viewWaitingCount" style="color:var(--ink)">0</b>
+        </div>
+      </div>
+    </div>
+
+    <div class="card no-print" style="margin-bottom:18px">
+      <h3>🎛️ ටෝකන් පාලනය</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="btn success" id="callNextBtn">▶ ඊළඟ ටෝකනය කැඳවන්න (Call Next)</button>
+        <button type="button" class="btn" id="skipCurrentBtn">⏭ දැනට ටෝකනය මඟහරින්න (Skip)</button>
+        <button type="button" class="btn danger" id="resetTokensBtn">🔄 අද ටෝකන් Reset කරන්න</button>
+      </div>
+    </div>
+
+    <div class="card tablewrap">
+      <h3>අද දින ටෝකන් පෝලිම (Live Queue)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>ටෝකන් අංකය</th>
+            <th>වේලාව</th>
+            <th>නම</th>
+            <th>පැමිණි කාරණය</th>
+            <th>සටහන</th>
+            <th>තත්ත්වය</th>
+            <th class="no-print">ක්‍රියාව</th>
+          </tr>
+        </thead>
+        <tbody id="queueTableBody"></tbody>
+      </table>
+      <div id="noTokensMsg" class="empty">අද දින සඳහා තවම ටෝකන් නිකුත් කර නැත.</div>
+    </div>
+  </section>
 </main>
 
-<footer>සේවාලාභී ප්‍රතිචාර පද්ධතිය | IT Unit - DS Udadumbara</footer>
+<footer>සේවාලාභී ප්‍රතිචාර සහ ටෝකන් පද්ධතිය | IT Unit - DS Udadumbara</footer>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-  import { getFirestore, collection, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+  import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+  import {
+    getFirestore, collection, doc, setDoc, onSnapshot, query, orderBy, where, writeBatch
+  } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyD0D2QPhkeqDN5Sge7vV3rUMS1rTJX-dek",
@@ -208,7 +409,9 @@
   };
 
   const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
   const db = getFirestore(app);
+  signInAnonymously(auth).catch(console.error);
 
   const $ = id => document.getElementById(id);
   const labels = {
@@ -218,8 +421,24 @@
     4: 'තෘප්තිමත්',
     5: 'ඉතා තෘප්තිමත්'
   };
+  const statusLabels = {
+    waiting: 'පෝලිමේ ඇත',
+    serving: 'දැනට හමුවේ',
+    completed: 'අවසන්',
+    skipped: 'මඟහැර ඇත'
+  };
 
-  let allRecords = [];
+  function getTodayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function formatTokenCode(num) {
+    return 'DS-' + String(num).padStart(3, '0');
+  }
 
   function escapeHTML(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({
@@ -227,15 +446,19 @@
     }[c]));
   }
 
-  function pct(n, total) {
-    return total ? Math.round((n / total) * 100) : 0;
-  }
+  // Tabs switching
+  document.querySelectorAll('[data-tab]').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === btn.dataset.tab));
+    };
+  });
 
+  // --- PART A: SATISFACTION RECORDS ---
+  let allRecords = [];
+  function pct(n, total) { return total ? Math.round((n / total) * 100) : 0; }
   function barChart(elId, items, total) {
-    if (!items.length) {
-      $(elId).innerHTML = '<div class="empty">දත්ත නොමැත.</div>';
-      return;
-    }
+    if (!items.length) { $(elId).innerHTML = '<div class="empty">දත්ත නොමැත.</div>'; return; }
     $(elId).innerHTML = items.map(it => `
       <div class="barrow">
         <span>${escapeHTML(it.label)}</span>
@@ -244,7 +467,6 @@
       </div>
     `).join('');
   }
-
   function updateServiceDropdown() {
     const current = $('serviceFilter').value;
     const services = [...new Set(allRecords.map(r => r.service).filter(Boolean))];
@@ -252,7 +474,6 @@
       services.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
     if (services.includes(current)) $('serviceFilter').value = current;
   }
-
   function getFilteredRecords() {
     const svc = $('serviceFilter').value;
     const dt = $('dateFilter').value;
@@ -262,8 +483,7 @@
       return true;
     });
   }
-
-  function render() {
+  function renderSatisfaction() {
     const list = getFilteredRecords();
     const n = list.length;
     const avg = n ? list.reduce((s, r) => s + Number(r.score || 0), 0) / n : 0;
@@ -281,20 +501,12 @@
     })), n);
 
     const svcMap = {};
-    list.forEach(r => {
-      const key = r.service || 'සඳහන් කර නැත';
-      svcMap[key] = (svcMap[key] || 0) + 1;
-    });
-    barChart('serviceChart', Object.entries(svcMap)
-      .sort((a, b) => b[1] - a[1])
-      .map(([label, value]) => ({ label, value })), n);
+    list.forEach(r => { const k = r.service || 'සඳහන් කර නැත'; svcMap[k] = (svcMap[k] || 0) + 1; });
+    barChart('serviceChart', Object.entries(svcMap).sort((a, b) => b[1] - a[1]).map(([label, value]) => ({ label, value })), n);
 
     const sorted = [...list].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
     $('recordsBody').innerHTML = sorted.map(r => {
-      const extraText = Object.values(r.answers || {})
-        .filter(a => a && a.value)
-        .map(a => `${a.question}: ${a.value}`)
-        .join(' | ') || '—';
+      const extraText = Object.values(r.answers || {}).filter(a => a && a.value).map(a => `${a.question}: ${a.value}`).join(' | ') || '—';
       const formattedDate = r.date ? new Date(r.date).toLocaleString('si-LK') : '—';
       return `
         <tr>
@@ -309,55 +521,21 @@
         </tr>
       `;
     }).join('');
-
     $('noRecords').style.display = n ? 'none' : 'block';
   }
-
-  $('serviceFilter').onchange = render;
-  $('dateFilter').onchange = render;
-  $('clearFilters').onclick = () => {
-    $('serviceFilter').value = '';
-    $('dateFilter').value = '';
-    render();
-  };
-
-  $('csvBtn').onclick = () => {
+  $('serviceFilter').onchange = renderSatisfaction;
+  $('dateFilter').onchange = renderSatisfaction;
+  $('clearFilters').onclick = () => {$('serviceFilter').value = ''; $('dateFilter').value = ''; renderSatisfaction(); };$('csvBtn').onclick = () => {
     const list = getFilteredRecords();
     const qids = [...new Set(list.flatMap(r => Object.values(r.answers || {}).map(a => a.question)))];
     const heads = ['දිනය හා වේලාව', 'ලකුණු', 'තෘප්තිමත්භාවය', 'සේවාව', 'බලාසිටි කාලය', 'හේතුව', 'අමතර අදහස', ...qids];
     const rows = list.map(r => [
-      r.date ? new Date(r.date).toLocaleString('si-LK') : '',
-      r.score,
-      labels[r.score] || '',
-      r.service,
-      r.wait,
-      r.reason,
-      r.comment,
+      r.date ? new Date(r.date).toLocaleString('si-LK') : '', r.score, labels[r.score] || '',
+      r.service, r.wait, r.reason, r.comment,
       ...qids.map(q => Object.values(r.answers || {}).find(a => a.question === q)?.value || '')
     ]);
     const quote = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
     const csvContent = '\uFEFF' + [heads, ...rows].map(r => r.map(quote).join(',')).join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'ududumbara_satisfaction_cloud.csv';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-
-  const q = query(collection(db, "satisfaction_records"), orderBy("date", "desc"));
-  onSnapshot(q, (snapshot) => {
-    allRecords = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    $('syncBadge').textContent = 'සජීවීව සම්බන්ධයි (' + allRecords.length + ')';
-    updateServiceDropdown();
-    render();
-  }, (error) => {
-    console.error(error);
-    $('syncBadge').textContent = 'සම්බන්ධතා දෝෂයකි (Firestore Rules පරීක්ෂා කරන්න)';
-  });
-</script>
-</body>
-</html>
+    const a = document.
