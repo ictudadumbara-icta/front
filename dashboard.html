@@ -277,9 +277,23 @@
     width: 100%;
     max-width: 560px;
     max-height: 88vh;
-    overflow: auto;
-    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+  }
+  .modal-body {
+    padding: 20px 22px 10px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .modal-footer {
+    padding: 12px 22px 16px;
+    border-top: 1px solid var(--line);
+    background: var(--panel);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
   }
   .modal-head {
     display: flex;
@@ -314,7 +328,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin: 12px 0 16px;
+    margin: 12px 0 8px;
   }
   .shared-row {
     display: flex;
@@ -456,23 +470,25 @@
   <!-- POPUP MODAL: SHARED SERVICE / PURPOSE LIST -->
   <div class="modal-backdrop no-print" id="sharedListModal" aria-hidden="true">
     <div class="modal-box">
-      <div class="modal-head">
-        <h3>📋 සේවා / පැමිණි කාරණා ලැයිස්තුව</h3>
-        <button type="button" class="modal-close" id="closeSharedPopupBtn">✕</button>
+      <div class="modal-body">
+        <div class="modal-head">
+          <h3>📋 සේවා / පැමිණි කාරණා ලැයිස්තුව</h3>
+          <button type="button" class="modal-close" id="closeSharedPopupBtn">✕</button>
+        </div>
+        <p class="small">
+          මෙහි ඇතුළත් කරන හෝ වෙනස් කරන අයිතම Firestore හරහා ඇප් එකේ
+          <b>ප්‍රතිචාර ෆෝරමයේ සේවා dropdown එකටත්</b>, <b>ටෝකන් ලියාපදිංචියේ පැමිණි කාරණය dropdown එකටත්</b> සමමුහුර්ත (sync) වේ.
+        </p>
+
+        <div class="modal-add-row">
+          <input id="newSharedItemInput" type="text" placeholder="අලුත් සේවාවක් හෝ කාරණයක් ලියන්න...">
+          <button type="button" class="btn primary" id="addSharedItemBtn">+ එක් කරන්න</button>
+        </div>
+
+        <div class="shared-list" id="sharedItemList"></div>
       </div>
-      <p class="small">
-        මෙහි ඇතුළත් කරන හෝ වෙනස් කරන අයිතම <b>Firestore (`ds_service_config/ududumbara`)</b> හරහා ඇප් එකේ
-        <b>ප්‍රතිචාර ෆෝරමයේ සේවා dropdown එකටත්</b>, <b>ටෝකන් ලියාපදිංචියේ පැමිණි කාරණය dropdown එකටත්</b> සමමුහුර්ත (sync) වේ.
-      </p>
 
-      <div class="modal-add-row">
-        <input id="newSharedItemInput" type="text" placeholder="අලුත් සේවාවක් හෝ කාරණයක් ලියන්න...">
-        <button type="button" class="btn primary" id="addSharedItemBtn">+ එක් කරන්න</button>
-      </div>
-
-      <div class="shared-list" id="sharedItemList"></div>
-
-      <div class="actions" style="justify-content:flex-end;margin-bottom:0">
+      <div class="modal-footer">
         <button type="button" class="btn" id="cancelSharedPopupBtn">වසන්න</button>
         <button type="button" class="btn success" id="saveSharedPopupBtn">සුරකින්න & Sync කරන්න</button>
       </div>
@@ -481,6 +497,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import {
       getFirestore, collection, doc, onSnapshot, query, where,
       setDoc, getDocs, writeBatch
@@ -496,7 +513,18 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
+
+    let authReadyPromise = signInAnonymously(auth).catch(err => {
+      console.warn("Anonymous auth warning:", err);
+    });
+
+    async function ensureSignedIn() {
+      if (!auth.currentUser) {
+        await authReadyPromise;
+      }
+    }
 
     const COL_RECORDS = "satisfaction_records";
     const COL_TOKENS = "ds_tokens";
@@ -707,6 +735,7 @@
     }
 
     async function upsertTokenDoc(tokenObj) {
+      await ensureSignedIn();
       await setDoc(doc(db, COL_TOKENS, tokenObj.id), {
         ...tokenObj,
         lastSyncedAt: Date.now()
@@ -744,7 +773,7 @@
         $("issueStatusMsg").textContent = `ටෝකන් ${tokenCode} නිකුත් කරන ලදී (${purpose}).`;
       } catch (err) {
         console.error("Issue token error:", err);
-        alert("ටෝකනය නිකුත් කිරීමේදී දෝෂයක් ඇති විය.");
+        alert("ටෝකනය නිකුත් කිරීමේදී දෝෂයක් ඇති විය: " + (err?.code || err?.message || ""));
       }
     });
 
@@ -765,7 +794,7 @@
         }
       } catch (err) {
         console.error("Call next error:", err);
-        alert("ඊළඟ ටෝකනය කැඳවීමේදී දෝෂයක් ඇති විය.");
+        alert("ඊළඟ ටෝකනය කැඳවීමේදී දෝෂයක් ඇති විය: " + (err?.code || err?.message || ""));
       }
     });
 
@@ -784,7 +813,7 @@
         }
       } catch (err) {
         console.error("Skip token error:", err);
-        alert("ටෝකනය මඟහැරීමේදී දෝෂයක් ඇති විය.");
+        alert("ටෝකනය මඟහැරීමේදී දෝෂයක් ඇති විය: " + (err?.code || err?.message || ""));
       }
     });
 
@@ -802,6 +831,7 @@
         await upsertTokenDoc({ ...target, status: "serving", calledAt: new Date().toISOString() });
       } catch (err) {
         console.error("Direct call token error:", err);
+        alert("ටෝකනය කැඳවීමේදී දෝෂයක් ඇති විය: " + (err?.code || err?.message || ""));
       }
     });
 
@@ -809,6 +839,7 @@
       if (!confirm("අද දින ටෝකන් සියල්ල Reset කරන්නද?")) return;
       const today = getTodayKey();
       try {
+        await ensureSignedIn();
         const snap = await getDocs(query(collection(db, COL_TOKENS), where("dateKey", "==", today)));
         const batch = writeBatch(db);
         snap.forEach(d => batch.delete(d.ref));
@@ -816,7 +847,7 @@
         $("issueStatusMsg").textContent = "අද දින ටෝකන් Reset කරන ලදී.";
       } catch (err) {
         console.error("Reset tokens error:", err);
-        alert("Reset කිරීමේදී දෝෂයක් ඇති විය.");
+        alert("Reset කිරීමේදී දෝෂයක් ඇති විය: " + (err?.code || err?.message || ""));
       }
     });
 
@@ -888,6 +919,7 @@
         return;
       }
       try {
+        await ensureSignedIn();
         await setDoc(SERVICE_CONFIG_REF, {
           services: cleaned,
           updatedAt: Date.now()
@@ -898,7 +930,7 @@
         alert("සේවා / පැමිණි කාරණා ලැයිස්තුව Firestore වෙත සුරකින ලද අතර ඇප් එකට Sync විය.");
       } catch (err) {
         console.error("Failed saving shared services:", err);
-        alert("Firestore වෙත Sync කිරීමේදී දෝෂයක් ඇති විය.");
+        alert("Firestore වෙත Sync කිරීමේදී දෝෂයක් ඇති විය: " + (err?.code || err?.message || ""));
       }
     });
 
