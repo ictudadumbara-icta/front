@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>සජීවී ටෝකන් දසුන · நேரடி டோக்கன் காட்சி</title>
+<title>සජීවී අංක දසුන · நேரடி இலக்கக் காட்சி · Live Number Display</title>
 <style>
   :root {
     --bg: #eef2f7;
@@ -28,6 +28,15 @@
     color: var(--ink);
     font-family: system-ui, "Noto Sans Sinhala", "Iskoola Pota", "Noto Sans Tamil", "Latha", sans-serif;
     overflow: hidden;
+  }
+  .ta-txt {
+    font-size: 0.78em;
+    font-weight: 500;
+  }
+  .en-txt {
+    font-size: 0.84em;
+    font-weight: 600;
+    opacity: 0.9;
   }
   .screen {
     width: 100vw;
@@ -56,16 +65,16 @@
     gap: 12px;
   }
   .now-label {
-    font-size: clamp(1rem, 1.55vw, 1.35rem);
+    font-size: clamp(1rem, 1.55vw, 1.38rem);
     font-weight: 650;
-    color: rgba(255, 255, 255, 0.94);
-    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.95);
+    line-height: 1.45;
   }
   .live-pill {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: clamp(0.8rem, 1vw, 0.95rem);
+    font-size: clamp(0.78rem, 0.98vw, 0.92rem);
     font-weight: 650;
     padding: 6px 12px;
     border-radius: 999px;
@@ -89,11 +98,11 @@
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
-    gap: clamp(8px, 1.4vh, 16px);
+    gap: clamp(10px, 1.5vh, 18px);
     margin: auto 0;
   }
   .now-code {
-    font-size: clamp(4.4rem, 11vw, 9.2rem);
+    font-size: clamp(4.6rem, 11.2vw, 9.5rem);
     font-weight: 900;
     line-height: 1;
     letter-spacing: 0.02em;
@@ -112,19 +121,19 @@
     border: 1px solid rgba(255, 255, 255, 0.24);
     border-radius: 16px;
     padding: clamp(12px, 1.6vw, 20px) clamp(18px, 2.4vw, 28px);
-    font-size: clamp(1.35rem, 2.6vw, 2.3rem);
+    font-size: clamp(1.25rem, 2.4vw, 2.1rem);
     font-weight: 750;
     color: #ffffff;
     max-width: 100%;
-    line-height: 1.35;
+    line-height: 1.4;
   }
-  .pending-column {
+  .next-column {
     display: grid;
     grid-template-rows: 1fr 1fr;
     gap: clamp(12px, 1.8vw, 20px);
     min-height: 0;
   }
-  .pending-card {
+  .next-card {
     background: var(--panel);
     border: 2px solid var(--line);
     border-radius: 22px;
@@ -135,29 +144,29 @@
     box-shadow: 0 8px 24px rgba(23, 32, 51, 0.05);
     min-height: 0;
   }
-  .pending-card.top-card {
+  .next-card.top-card {
     border-color: var(--blue-line);
     border-width: 2.5px;
   }
-  .pending-label {
-    font-size: clamp(0.95rem, 1.4vw, 1.25rem);
+  .next-label {
+    font-size: clamp(0.92rem, 1.35vw, 1.2rem);
     font-weight: 700;
     color: var(--muted);
-    line-height: 1.35;
+    line-height: 1.4;
   }
-  .pending-code {
+  .next-code {
     font-size: clamp(2.6rem, 5.2vw, 4.4rem);
     font-weight: 850;
     line-height: 1.05;
     color: var(--blue-line);
     margin: 4px 0;
   }
-  .pending-card.bottom-card .pending-code {
+  .next-card.bottom-card .next-code {
     color: var(--ink);
     font-size: clamp(2.3rem, 4.5vw, 3.8rem);
   }
-  .pending-name {
-    font-size: clamp(1.1rem, 1.8vw, 1.55rem);
+  .next-name {
+    font-size: clamp(1.05rem, 1.7vw, 1.45rem);
     font-weight: 700;
     color: var(--ink);
     background: var(--soft-bg);
@@ -165,6 +174,7 @@
     border-radius: 12px;
     display: inline-block;
     max-width: 100%;
+    line-height: 1.35;
   }
   @media (max-width: 820px) {
     html, body {
@@ -180,10 +190,10 @@
     .now-panel {
       min-height: 44dvh;
     }
-    .pending-column {
+    .next-column {
       grid-template-rows: auto auto;
     }
-    .pending-card {
+    .next-card {
       min-height: 22dvh;
       gap: 10px;
     }
@@ -192,12 +202,14 @@
 </head>
 <body>
   <main class="screen">
-    <section class="now-panel" aria-label="දැනට කැඳවන ටෝකනය · தற்போது அழைக்கப்படும் டோக்கன்">
+    <section class="now-panel" aria-label="දැනට කැඳවන අංකය">
       <div class="now-header">
-        <div class="now-label">දැනට කැඳවන ටෝකනය · தற்போது அழைக்கப்படும் டோக்கன் (1)</div>
+        <div class="now-label">
+          දැනට කැඳවන අංකය · <span class="ta-txt">தற்போது அழைக்கப்படும் இலக்கம்</span> · <span class="en-txt">NOW CALLING</span>
+        </div>
         <div class="live-pill">
           <span class="dot warn" id="liveDot"></span>
-          <span id="liveText">සම්බන්ධ වෙමින් · இணைக்கிறது...</span>
+          <span id="liveText">සම්බන්ධ වෙමින් · <span class="ta-txt">இணைக்கிறது</span> · <span class="en-txt">Connecting</span></span>
         </div>
       </div>
 
@@ -205,23 +217,27 @@
         <div id="nowDisplay">
           <div class="now-dash" aria-label="කිසිවෙකු කැඳවා නැත"></div>
         </div>
-        <div class="now-name-box" id="nowName">නම · பெயர்: —</div>
+        <div class="now-name-box" id="nowName">නම · <span class="ta-txt">பெயர்</span> · <span class="en-txt">Name</span>: —</div>
       </div>
 
       <div></div>
     </section>
 
-    <aside class="pending-column" aria-label="පෙන්ඩින් ටෝකන් · நிலுவையில் உள்ள டோக்கன்கள்">
-      <section class="pending-card top-card" aria-label="පෙන්ඩින් ටෝකනය 01">
-        <div class="pending-label">ඊළඟ පෙන්ඩින් ටෝකනය · அடுத்த டோக்கன் (1)</div>
-        <div class="pending-code" id="pending1Code">—</div>
-        <div class="pending-name" id="pending1Name">නම · பெயர்: —</div>
+    <aside class="next-column" aria-label="මීලඟ අංක">
+      <section class="next-card top-card" aria-label="මීලඟ අංකය 01">
+        <div class="next-label">
+          මීලඟ අංකය (1) · <span class="ta-txt">அடுத்த இலக்கம் (1)</span> · <span class="en-txt">NEXT NUMBER (1)</span>
+        </div>
+        <div class="next-code" id="next1Code">—</div>
+        <div class="next-name" id="next1Name">නම · <span class="ta-txt">பெயர்</span> · <span class="en-txt">Name</span>: —</div>
       </section>
 
-      <section class="pending-card bottom-card" aria-label="පෙන්ඩින් ටෝකනය 02">
-        <div class="pending-label">පෙන්ඩින් ටෝකනය · நிலுவை டோக்கன் (2)</div>
-        <div class="pending-code" id="pending2Code">—</div>
-        <div class="pending-name" id="pending2Name">නම · பெயர்: —</div>
+      <section class="next-card bottom-card" aria-label="මීලඟ අංකය 02">
+        <div class="next-label">
+          මීලඟ අංකය (2) · <span class="ta-txt">அடுத்த இலக்கம் (2)</span> · <span class="en-txt">NEXT NUMBER (2)</span>
+        </div>
+        <div class="next-code" id="next2Code">—</div>
+        <div class="next-name" id="next2Name">නම · <span class="ta-txt">பெயர்</span> · <span class="en-txt">Name</span>: —</div>
       </section>
     </aside>
   </main>
@@ -264,6 +280,10 @@
       return raw || '—';
     }
 
+    function formatNameLabel(tok) {
+      return `නම · <span class="ta-txt">பெயர்</span> · <span class="en-txt">Name</span>: ${escapeHTML(formatPersonName(tok))}`;
+    }
+
     function renderView(tokens) {
       const today = getTodayKey();
       const sorted = [...tokens]
@@ -272,22 +292,22 @@
 
       const serving = sorted.find(t => t.status === 'serving') || null;
       const waitingList = sorted.filter(t => t.status === 'waiting');
-      const p1 = waitingList[0] || null;
-      const p2 = waitingList[1] || null;
+      const n1 = waitingList[0] || null;
+      const n2 = waitingList[1] || null;
 
       if (serving) {
         $('nowDisplay').innerHTML = `<div class="now-code">${escapeHTML(serving.tokenCode || '—')}</div>`;
-        $('nowName').textContent = `නම · பெயர்: ${formatPersonName(serving)}`;
+        $('nowName').innerHTML = formatNameLabel(serving);
       } else {
         $('nowDisplay').innerHTML = `<div class="now-dash" aria-label="කිසිවෙකු කැඳවා නැත"></div>`;
-        $('nowName').textContent = 'නම · பெயர்: —';
+        $('nowName').innerHTML = formatNameLabel(null);
       }
 
-      $('pending1Code').textContent = p1 ? (p1.tokenCode || '—') : '—';
-      $('pending1Name').textContent = `නම · பெயர்: ${formatPersonName(p1)}`;
+      $('next1Code').textContent = n1 ? (n1.tokenCode || '—') : '—';
+      $('next1Name').innerHTML = formatNameLabel(n1);
 
-      $('pending2Code').textContent = p2 ? (p2.tokenCode || '—') : '—';
-      $('pending2Name').textContent = `නම · பெயர்: ${formatPersonName(p2)}`;
+      $('next2Code').textContent = n2 ? (n2.tokenCode || '—') : '—';
+      $('next2Name').innerHTML = formatNameLabel(n2);
     }
 
     renderView([]);
@@ -295,13 +315,13 @@
     const q = query(collection(db, "ds_tokens"), where("dateKey", "==", getTodayKey()));
     onSnapshot(q, (snapshot) => {
       $('liveDot').classList.remove('warn');
-      $('liveText').textContent = 'සජීවීයි · நேரலை';
+      $('liveText').innerHTML = 'සජීවීයි · <span class="ta-txt">நேரலை</span> · <span class="en-txt">Live</span>';
       const tokens = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
       renderView(tokens);
     }, (err) => {
       console.error(err);
       $('liveDot').classList.add('warn');
-      $('liveText').textContent = 'සම්බන්ධතා දෝෂය · இணைப்பு பிழை';
+      $('liveText').innerHTML = 'දෝෂයකි · <span class="ta-txt">பிழை</span> · <span class="en-txt">Error</span>';
     });
   </script>
 </body>
