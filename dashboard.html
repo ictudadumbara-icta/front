@@ -2,457 +2,272 @@
 <html lang="si">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>සේවාලාභී තෘප්තිමත්භාවය · Dashboard</title>
 <style>
-:root{
-  --blue:#155eef;--header:#123b68;--green:#15803d;--red:#b91c1c;
-  --bg:#f4f7fb;--panel:#ffffff;--ink:#172033;--muted:#65728a;--line:#dce3ee;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans Sinhala","Iskoola Pota",sans-serif}
-header{padding:16px clamp(16px,4vw,40px);background:var(--header);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
-header h1{margin:0 0 4px;font-size:clamp(1.15rem,2.2vw,1.6rem)}
-header p{margin:0;color:#d7e6ff;font-size:.9rem}
-.header-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.pill-link{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);padding:7px 13px;border-radius:999px;font-size:.85rem;font-weight:600}
-.pill-link:hover{background:rgba(255,255,255,.14)}
-.sync-badge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#e2e8f0;padding:6px 12px;border-radius:999px;font-size:.82rem;font-weight:650}
+  :root {
+    --bg: #eef2f7;
+    --panel: #ffffff;
+    --ink: #172033;
+    --muted: #5e6b82;
+    --blue: #155eef;
+    --header-start: #0f355e;
+    --header-end: #155eef;
+    --green: #15803d;
+    --red: #b91c1c;
+    --amber: #f59e0b;
+    --soft-bg: #f5f8fc;
+    --line: #dbe3ef;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, "Noto Sans Sinhala", "Iskoola Pota", "Noto Sans Tamil", "Latha", sans-serif;
+  }
+  .ta-txt { font-size: 0.8em; font-weight: 500; }
+  .en-txt { font-size: 0.84em; font-weight: 600; opacity: 0.9; }
 
-.container{max-width:1360px;margin:auto;padding:22px clamp(14px,3vw,32px) 44px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 3px 12px rgba(0,0,0,.04)}
-.stat span{display:block;color:var(--muted);font-size:.9rem}
-.stat strong{display:block;margin-top:8px;font-size:1.85rem}
-
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 3px 12px rgba(0,0,0,.04)}
-.card h3{margin:0 0 12px;font-size:1.05rem}
-.sub{color:var(--muted);font-size:.92rem;line-height:1.55}
-.small{color:var(--muted);font-size:.84rem;line-height:1.5}
-
-.barrow{display:grid;grid-template-columns:minmax(110px,1.1fr) 3fr 64px;align-items:center;gap:10px;margin:12px 0}
-.track{height:13px;background:var(--line);border-radius:999px;overflow:hidden}
-.fill{height:100%;background:var(--blue);border-radius:999px;transition:width .25s ease}
-
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
-.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 15px;border-radius:10px;font:inherit;font-weight:650;cursor:pointer}
-.btn:hover{filter:brightness(.98)}
-.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
-.btn.success{background:var(--green);border-color:var(--green);color:#fff}
-.btn.danger{background:#fef2f2;border-color:#fecaca;color:var(--red)}
-
-.tablewrap{overflow:auto;margin-top:14px}
-table{width:100%;border-collapse:collapse;font-size:.92rem}
-th,td{padding:11px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-th{color:var(--muted);font-weight:700}
-.empty{text-align:center;color:var(--muted);padding:24px}
-
-/* Popup Modal */
-.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.58);align-items:center;justify-content:center;padding:16px;z-index:9999}
-.modal-backdrop.show{display:flex}
-.modal-box{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:22px;box-shadow:0 18px 44px rgba(0,0,0,.28)}
-.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
-.modal-head h3{margin:0;font-size:1.1rem}
-.modal-close{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:700}
-.modal-add-row{display:flex;gap:8px;margin:12px 0}
-.modal-add-row input{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink)}
-.shared-list{display:flex;flex-direction:column;gap:8px;margin:12px 0 16px}
-.shared-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.shared-row span{font-weight:600}
-
-@media(max-width:860px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
-@media(max-width:560px){.stats{grid-template-columns:1fr}.barrow{grid-template-columns:96px 1fr 56px}}
-@media print{header,.actions,.modal-backdrop,.no-print{display:none!important}.card,.stat{box-shadow:none}}
-</style>
-
-<!-- Firebase Compat SDKs -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-</head>
-<body>
-<header>
-  <div>
-    <h1>සේවාලාභී තෘප්තිමත්භාවය · සජීවී Dashboard</h1>
-    <p>උඩදුම්බර ප්‍රාදේශීය ලේකම් කාර්යාලය · Real-Time Cloud Analytics</p>
-  </div>
-  <div class="header-actions">
-    <span class="sync-badge" id="syncStatusBadge">Firestore සම්බන්ධ වෙමින්...</span>
-    <a class="pill-link" href="token.html">📺 Token Display</a>
-    <a class="pill-link" href="officers.html">👔 Officers</a>
-  </div>
-</header>
-
-<main class="container">
-  <div class="stats">
-    <div class="stat"><span>මුළු ප්‍රතිචාර</span><strong id="totalCount">0</strong></div>
-    <div class="stat"><span>තෘප්තිමත්භාවය (4–5)</span><strong id="satPct">—</strong></div>
-    <div class="stat"><span>සාමාන්‍ය ලකුණු / 5</span><strong id="avgScore">—</strong></div>
-    <div class="stat"><span>අතෘප්තිමත් (1–2)</span><strong id="disPct">—</strong></div>
-  </div>
-
-  <div class="grid2">
-    <div class="card"><h3>තෘප්තිමත්භාවයේ බෙදාහැරීම</h3><div id="ratingChart"></div></div>
-    <div class="card"><h3>සේවා / කාරණා අනුව ප්‍රතිචාර</h3><div id="serviceChart"></div></div>
-    <div class="card"><h3>බලාසිටි කාලය</h3><div id="waitChart"></div></div>
-    <div class="card"><h3>ප්‍රතිචාර අනුව කෙටි සාරාංශය</h3><div id="insightsBox" class="sub"></div></div>
-  </div>
-
-  <div class="actions no-print">
-    <button type="button" class="btn primary" id="openSharedPopupBtn">📋 සේවා / කාරණා ලැයිස්තුව සකසන්න</button>
-    <button type="button" class="btn" id="exportCsvBtn">Excel සඳහා CSV බාගන්න</button>
-    <button type="button" class="btn" id="printBtn">වාර්තාව මුද්‍රණය / PDF</button>
-  </div>
-
-  <div class="card">
-    <h3>සජීවී ප්‍රතිචාර ලේඛනය</h3>
-    <div class="tablewrap">
-      <table>
-        <thead>
-          <tr>
-            <th>දිනය / වේලාව</th>
-            <th>ලකුණු</th>
-            <th>තෘප්තිය</th>
-            <th>සේවාව / කාරණය</th>
-            <th>බලාසිටි කාලය</th>
-            <th>හේතුව</th>
-            <th>අදහස</th>
-          </tr>
-        </thead>
-        <tbody id="recordsTableBody"></tbody>
-      </table>
-      <div id="emptyRecordsMsg" class="empty">තවම ප්‍රතිචාර ලැබී නැත.</div>
-    </div>
-  </div>
-</main>
-
-<!-- POPUP MODAL: SHARED SERVICE / PURPOSE LIST -->
-<div class="modal-backdrop no-print" id="sharedListModal" aria-hidden="true">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3>📋 සේවා / පැමිණි කාරණා ලැයිස්තුව</h3>
-      <button type="button" class="modal-close" id="closeSharedPopupBtn">✕</button>
-    </div>
-    <p class="small">
-      මෙහි ඇතුළත් කරන හෝ වෙනස් කරන අයිතම <b>Firestore (`ds_service_config/ududumbara`)</b> හරහා ඇප් එකේ
-      <b>ප්‍රතිචාර ෆෝරමයේ සේවා dropdown එකටත්</b>, <b>ටෝකන් ලියාපදිංචියේ පැමිණි කාරණය dropdown එකටත්</b> එකවර sync වේ.
-    </p>
-
-    <div class="modal-add-row">
-      <input id="newSharedItemInput" type="text" placeholder="අලුත් සේවාවක් හෝ කාරණයක් ලියන්න...">
-      <button type="button" class="btn primary" id="addSharedItemBtn">+ එක් කරන්න</button>
-    </div>
-
-    <div class="shared-list" id="sharedItemList"></div>
-
-    <div class="actions" style="justify-content:flex-end;margin-bottom:0">
-      <button type="button" class="btn" id="cancelSharedPopupBtn">වසන්න</button>
-      <button type="button" class="btn success" id="saveSharedPopupBtn">සුරකින්න & Sync කරන්න</button>
-    </div>
-  </div>
-</div>
-
-<script>
-(() => {
-  'use strict';
-
-  const UDADUMBARA_FIREBASE_CONFIG = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "udadumbara-reception-system.firebaseapp.com",
-    projectId: "udadumbara-reception-system",
-    storageBucket: "udadumbara-reception-system.firebasestorage.app",
-    messagingSenderId: "YOUR_SENDER_ID",
-    appId: "YOUR_APP_ID"
-  };
-
-  if (!firebase.apps.length) {
-    firebase.initializeApp(UDADUMBARA_FIREBASE_CONFIG);
+  header {
+    background: linear-gradient(135deg, var(--header-start) 0%, #134786 55%, var(--header-end) 100%);
+    color: #ffffff;
+    padding: 16px clamp(16px, 3vw, 36px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    box-shadow: 0 8px 24px rgba(15, 53, 94, 0.16);
+  }
+  header h1 {
+    margin: 0 0 4px;
+    font-size: clamp(1.15rem, 2vw, 1.55rem);
+    font-weight: 800;
+  }
+  header p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.9rem;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 8px #4ade80;
+  }
+  .dot.warn {
+    background: var(--amber);
+    box-shadow: none;
+  }
+  .nav-link {
+    color: #ffffff;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 650;
+  }
+  .nav-link:hover {
+    background: rgba(255, 255, 255, 0.15);
   }
 
-  const auth = firebase.auth();
-  const db = firebase.firestore();
-
-  const COL_RECORDS = 'satisfaction_records';
-  const COL_SERVICE_CONFIG = 'ds_service_config';
-  const DOC_CONFIG_ID = 'ududumbara';
-
-  const SCORE_LABELS = {
-    1: 'ඉතා අතෘප්තිමත්',
-    2: 'අතෘප්තිමත්',
-    3: 'මධ්‍යස්ථයි',
-    4: 'තෘප්තිමත්',
-    5: 'ඉතා තෘප්තිමත්'
-  };
-
-  const DEFAULT_SHARED_ITEMS = [
-    'ඉඩම් සම්බන්ධ කටයුතු',
-    'සුබසාධන / සහනාධාර',
-    'සහතික / ලේඛන අනුමැතිය',
-    'බලපත්‍ර / අවසර පත්‍ර',
-    'පරිපාලන / ආයතනික කටයුතු',
-    'මහජන පැමිණිලි / විමසීම්',
-    'වෙනත් කාරණයක්'
-  ];
-
-  let records = [];
-  let sharedItems = [...DEFAULT_SHARED_ITEMS];
-  let draftSharedItems = [...DEFAULT_SHARED_ITEMS];
-
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[c]));
-
-  function pct(part, total) {
-    return total ? Math.round((part / total) * 100) : 0;
+  .container {
+    max-width: 1380px;
+    margin: auto;
+    padding: 20px clamp(14px, 3vw, 32px) 44px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .stat {
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 6px 18px rgba(23, 32, 51, 0.04);
+  }
+  .stat span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 650;
+  }
+  .stat strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 1.9rem;
+    font-weight: 850;
+    color: var(--ink);
   }
 
-  function normalizeSharedItems(rawList) {
-    const cleaned = Array.isArray(rawList)
-      ? rawList.map(x => String(x || '').trim()).filter(Boolean)
-      : [];
-    return cleaned.length ? [...new Set(cleaned)] : [...DEFAULT_SHARED_ITEMS];
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 6px 18px rgba(23, 32, 51, 0.04);
+  }
+  .card h3 {
+    margin: 0 0 12px;
+    font-size: 1.05rem;
+    font-weight: 750;
+  }
+  .sub { color: var(--muted); font-size: 0.92rem; line-height: 1.55; }
+  .small { color: var(--muted); font-size: 0.84rem; line-height: 1.5; }
+
+  .barrow {
+    display: grid;
+    grid-template-columns: minmax(115px, 1.1fr) 3fr 68px;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .track {
+    height: 13px;
+    background: var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .fill {
+    height: 100%;
+    background: var(--blue);
+    border-radius: 999px;
+    transition: width 0.25s ease;
   }
 
-  function renderBarChart(containerId, items, total) {
-    const el = $(containerId);
-    if (!el) return;
-    if (!items.length) {
-      el.innerHTML = '<div class="empty">දත්ත නොමැත.</div>';
-      return;
-    }
-    el.innerHTML = items.map(it => {
-      const p = pct(it.value, total);
-      return `
-        <div class="barrow">
-          <span>${esc(it.label)}</span>
-          <div class="track"><div class="fill" style="width:${p}%"></div></div>
-          <b>${it.value} <small class="sub">(${p}%)</small></b>
-        </div>
-      `;
-    }).join('');
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 18px 0;
+  }
+  .btn {
+    border: 1.5px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    padding: 10px 15px;
+    border-radius: 11px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn.primary {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #ffffff;
+  }
+  .btn.success {
+    background: var(--green);
+    border-color: var(--green);
+    color: #ffffff;
+  }
+  .btn.danger {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: var(--red);
   }
 
-  function topReason() {
-    const counts = {};
-    records.filter(r => r.reason).forEach(r => {
-      counts[r.reason] = (counts[r.reason] || 0) + 1;
-    });
-    return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+  .tablewrap {
+    overflow: auto;
+    margin-top: 12px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  th, td {
+    padding: 11px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    white-space: nowrap;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 700;
+    background: var(--soft-bg);
+  }
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 24px;
   }
 
-  function renderDashboard() {
-    const n = records.length;
-    const sum = records.reduce((acc, r) => acc + Number(r.score || 0), 0);
-    const avg = n ? sum / n : 0;
-    const sat = records.filter(r => Number(r.score) >= 4).length;
-    const dis = records.filter(r => Number(r.score) <= 2).length;
-
-    $('totalCount').textContent = n;
-    $('satPct').textContent = n ? pct(sat, n) + '%' : '—';
-    $('avgScore').textContent = n ? avg.toFixed(2) : '—';
-    $('disPct').textContent = n ? pct(dis, n) + '%' : '—';
-
-    renderBarChart(
-      'ratingChart',
-      [5, 4, 3, 2, 1].map(s => ({
-        label: SCORE_LABELS[s],
-        value: records.filter(r => Number(r.score) === s).length
-      })),
-      n
-    );
-
-    const svcMap = {};
-    records.forEach(r => {
-      const key = r.service || 'සඳහන් කර නැත';
-      svcMap[key] = (svcMap[key] || 0) + 1;
-    });
-    renderBarChart(
-      'serviceChart',
-      Object.entries(svcMap).sort((a, b) => b[1] - a[1]).map(([label, value]) => ({ label, value })),
-      n
-    );
-
-    const waitMap = {};
-    records.forEach(r => {
-      const key = r.wait || 'සඳහන් කර නැත';
-      waitMap[key] = (waitMap[key] || 0) + 1;
-    });
-    renderBarChart(
-      'waitChart',
-      Object.entries(waitMap).sort((a, b) => a[0].localeCompare(b[0], 'si')).map(([label, value]) => ({ label, value })),
-      n
-    );
-
-    $('insightsBox').innerHTML = n
-      ? `
-        <p>ප්‍රතිචාර අතරින් <b>${pct(sat, n)}%</b> ක් තෘප්තිමත් හෝ ඉතා තෘප්තිමත් වේ.</p>
-        <p>සාමාන්‍ය ලකුණ <b>${avg.toFixed(2)} / 5</b> කි.</p>
-        <p>අඩු ලකුණු (1–2) ලැබී ඇත්තේ <b>${dis}</b> කි.</p>
-        <p>නිතර සඳහන් හේතු: ${esc(topReason() || 'තවම හේතු සඳහන් කර නැත.')}</p>
-      `
-      : 'තවම දත්ත නොමැත. ප්‍රතිචාර ලැබුණු පසු සාරාංශය මෙහි පෙන්වයි.';
-
-    const sortedRows = [...records].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-    $('recordsTableBody').innerHTML = sortedRows.map(r => {
-      const dtStr = r.date ? new Date(r.date).toLocaleString('si-LK') : '—';
-      const sc = Number(r.score || 0);
-      return `
-        <tr>
-          <td>${esc(dtStr)}</td>
-          <td>${sc}/5</td>
-          <td>${esc(SCORE_LABELS[sc] || '—')}</td>
-          <td>${esc(r.service || '—')}</td>
-          <td>${esc(r.wait || '—')}</td>
-          <td>${esc(r.reason || '—')}</td>
-          <td>${esc(r.comment || '—')}</td>
-        </tr>
-      `;
-    }).join('');
-    $('emptyRecordsMsg').style.display = n ? 'none' : 'block';
+  /* Popup Modal for Shared Service / Purpose List */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
   }
-
-  /* Popup Modal Logic for Shared Service / Purpose List */
-  function renderDraftSharedList() {
-    const host = $('sharedItemList');
-    if (!host) return;
-    host.innerHTML = draftSharedItems.map((item, idx) => `
-      <div class="shared-row">
-        <span>${esc(item)}</span>
-        <button type="button" class="btn danger" style="padding:6px 10px" data-del-shared="${idx}">ඉවත් කරන්න</button>
-      </div>
-    `).join('') || '<div class="empty">අයිතම නොමැත.</div>';
+  .modal-backdrop.show {
+    display: flex;
   }
-
-  function openSharedModal() {
-    draftSharedItems = [...sharedItems];
-    renderDraftSharedList();
-    $('newSharedItemInput').value = '';
-    $('sharedListModal').classList.add('show');
-    $('sharedListModal').setAttribute('aria-hidden', 'false');
-    $('newSharedItemInput').focus();
+  .modal-box {
+    background: var(--panel);
+    color: var(--ink);
+    border: 1.5px solid var(--line);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 88vh;
+    overflow: auto;
+    padding: 22px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
   }
-
-  function closeSharedModal() {
-    $('sharedListModal').classList.remove('show');
-    $('sharedListModal').setAttribute('aria-hidden', 'true');
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
   }
-
-  $('openSharedPopupBtn').addEventListener('click', openSharedModal);
-  $('closeSharedPopupBtn').addEventListener('click', closeSharedModal);
-  $('cancelSharedPopupBtn').addEventListener('click', closeSharedModal);
-  $('sharedListModal').addEventListener('click', e => {
-    if (e.target === $('sharedListModal')) closeSharedModal();
-  });
-
-  $('addSharedItemBtn').addEventListener('click', () => {
-    const val = ($('newSharedItemInput').value || '').trim();
-    if (!val) {
-      alert('සේවාවක් හෝ කාරණයක් ලියන්න.');
-      return;
-    }
-    if (!draftSharedItems.includes(val)) {
-      draftSharedItems.push(val);
-    }
-    $('newSharedItemInput').value = '';
-    renderDraftSharedList();
-  });
-
-  $('newSharedItemInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      $('addSharedItemBtn').click();
-    }
-  });
-
-  $('sharedItemList').addEventListener('click', e => {
-    const btn = e.target.closest('[data-del-shared]');
-    if (!btn) return;
-    const idx = Number(btn.getAttribute('data-del-shared'));
-    draftSharedItems.splice(idx, 1);
-    renderDraftSharedList();
-  });
-
-  $('saveSharedPopupBtn').addEventListener('click', async () => {
-    const cleaned = normalizeSharedItems(draftSharedItems);
-    if (!cleaned.length) {
-      alert('අවම වශයෙන් එක් අයිතමයක්වත් තිබිය යුතුයි.');
-      return;
-    }
-    try {
-      await db.collection(COL_SERVICE_CONFIG).doc(DOC_CONFIG_ID).set({
-        services: cleaned,
-        updatedAt: Date.now()
-      }, { merge: true });
-      sharedItems = [...cleaned];
-      closeSharedModal();
-      alert('සේවා / කාරණා ලැයිස්තුව Firestore වෙත සුරකින ලද අතර ඇප් එකට Sync විය.');
-    } catch (err) {
-      console.error('Failed saving shared services:', err);
-      alert('Firestore වෙත Sync කිරීමේදී දෝෂයක් ඇති විය.');
-    }
-  });
-
-  /* CSV Export & Print */
-  $('exportCsvBtn').addEventListener('click', () => {
-    const headers = ['දිනය හා වේලාව', 'ලකුණු', 'තෘප්තිමත්භාවය', 'සේවාව / කාරණය', 'බලාසිටි කාලය', 'හේතුව', 'අදහස'];
-    const rows = records.map(r => {
-      const sc = Number(r.score || 0);
-      return [
-        r.date ? new Date(r.date).toLocaleString('si-LK') : '',
-        sc,
-        SCORE_LABELS[sc] || '',
-        r.service || '',
-        r.wait || '',
-        r.reason || '',
-        r.comment || ''
-      ];
-    });
-    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-    const csvContent = '\uFEFF' + [headers, ...rows].map(row => row.map(q).join(',')).join('\r\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'sewa_thrupthiya_dashboard_' + new Date().toISOString().slice(0, 10) + '.csv';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
-
-  $('printBtn').addEventListener('click', () => window.print());
-
-  /* Firestore Live Listeners */
-  function startListeners() {
-    db.collection(COL_RECORDS).onSnapshot(snap => {
-      records = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      $('syncStatusBadge').textContent = '● Live Sync Active';
-      renderDashboard();
-    }, err => {
-      console.error('Records snapshot error:', err);
-      $('syncStatusBadge').textContent = '⚠ Sync Error';
-    });
-
-    db.collection(COL_SERVICE_CONFIG).doc(DOC_CONFIG_ID).onSnapshot(snap => {
-      if (snap.exists && Array.isArray(snap.data().services)) {
-        sharedItems = normalizeSharedItems(snap.data().services);
-        if ($('sharedListModal').classList.contains('show')) {
-          draftSharedItems = [...sharedItems];
-          renderDraftSharedList();
-        }
-      }
-    }, err => console.error('Service config snapshot error:', err));
+  .modal-head h3 {
+    margin: 0;
+    font-size: 1.1rem;
   }
-
-  auth.signInAnonymously().then(startListeners).catch(err => {
-    console.warn('Anonymous auth fallback, starting listener:', err);
-    startListeners();
-  });
-
-  renderDashboard();
-})();
-</script>
-</body>
-</html>
+  .modal-close {
+    border: 1px solid var(--line);
+    background: var(--soft-bg);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .modal-add-row {
+    display: flex;
+    gap: 8px;
+    margin: 12px
