@@ -525,7 +525,8 @@
   }
   $('serviceFilter').onchange = renderSatisfaction;
   $('dateFilter').onchange = renderSatisfaction;
-  $('clearFilters').onclick = () => {$('serviceFilter').value = ''; $('dateFilter').value = ''; renderSatisfaction(); };$('csvBtn').onclick = () => {
+  $('clearFilters').onclick = () => { $('serviceFilter').value = ''; $('dateFilter').value = ''; renderSatisfaction(); };
+  $('csvBtn').onclick = () => {
     const list = getFilteredRecords();
     const qids = [...new Set(list.flatMap(r => Object.values(r.answers || {}).map(a => a.question)))];
     const heads = ['දිනය හා වේලාව', 'ලකුණු', 'තෘප්තිමත්භාවය', 'සේවාව', 'බලාසිටි කාලය', 'හේතුව', 'අමතර අදහස', ...qids];
@@ -538,4 +539,188 @@
     const csvContent = '\uFEFF' + [heads, ...rows].map(r => r.map(quote).join(',')).join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
-    const a = document.
+    const a = document.createElement('a');
+    a.href = url; a.download = 'ududumbara_satisfaction_cloud.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  onSnapshot(query(collection(db, "satisfaction_records"), orderBy("date", "desc")), (snapshot) => {
+    allRecords = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+    $('syncBadge').textContent = 'සජීවීව සම්බන්ධයි';
+    updateServiceDropdown();
+    renderSatisfaction();
+  }, (err) => {
+    console.error(err);
+    $('syncBadge').textContent = 'සම්බන්ධතා දෝෂයකි';
+  });
+
+  // --- PART B: DS TOKEN SYSTEM ---
+  let todayTokens = [];
+  const todayKey = getTodayKey();
+  $('todayLabel').textContent = todayKey;
+
+  function renderTokens() {
+    const sorted = [...todayTokens].sort((a, b) => Number(a.tokenNumber) - Number(b.tokenNumber));
+    const serving = sorted.find(t => t.status === 'serving') || null;
+    const waitingList = sorted.filter(t => t.status === 'waiting');
+    const nextTok = waitingList[0] || null;
+
+    // Register tab summary
+    $('regTotalTokens').textContent = sorted.length;
+    $('regNowToken').textContent = serving ? serving.tokenCode : '—';
+    $('regWaitingCount').textContent = waitingList.length;
+
+    const recent = [...sorted].reverse().slice(0, 8);
+    $('recentTokensBody').innerHTML = recent.map(t => `
+      <tr>
+        <td><b>${escapeHTML(t.tokenCode)}</b></td>
+        <td>${escapeHTML(t.visitorName || '—')}</td>
+        <td>${escapeHTML(t.purpose || '—')}</td>
+        <td><span class="pill ${escapeHTML(t.status)}">${escapeHTML(statusLabels[t.status] || t.status)}</span></td>
+      </tr>
+    `).join('') || '<tr><td colspan="4" class="empty">තවම ටෝකන් නැත</td></tr>';
+
+    // View & Control tab
+    $('viewNowCode').textContent = serving ? serving.tokenCode : '—';
+    $('viewNowVisitor').textContent = serving && serving.visitorName ? `සේවාලාභියා: ${serving.visitorName}` : '';
+    $('viewNowPurpose').textContent = serving ? `කාරණය: ${serving.purpose || '—'}${serving.note ? ' (' + serving.note + ')' : ''}` : 'කාරණය: දැනට කිසිවෙකු කැඳවා නැත';
+
+    $('viewNextCode').textContent = nextTok ? nextTok.tokenCode : '—';
+    $('viewNextPurpose').textContent = nextTok ? `කාරණය: ${nextTok.purpose || '—'}${nextTok.visitorName ? ' · ' + nextTok.visitorName : ''}` : 'කාරණය: පෝලිමේ ඊළඟ ටෝකනයක් නැත';
+    $('viewWaitingCount').textContent = waitingList.length;
+
+    $('queueTableBody').innerHTML = sorted.map(t => {
+      const tm = t.createdAt ? new Date(t.createdAt).toLocaleTimeString('si-LK', { hour: '2-digit', minute: '2-digit' }) : '—';
+      return `
+        <tr>
+          <td><b>${escapeHTML(t.tokenCode)}</b></td>
+          <td>${escapeHTML(tm)}</td>
+          <td>${escapeHTML(t.visitorName || '—')}</td>
+          <td>${escapeHTML(t.purpose || '—')}</td>
+          <td>${escapeHTML(t.note || '—')}</td>
+          <td><span class="pill ${escapeHTML(t.status)}">${escapeHTML(statusLabels[t.status] || t.status)}</span></td>
+          <td class="no-print">
+            ${t.status !== 'serving' ? `<button class="btn" style="padding:5px 10px" data-call-id="${escapeHTML(t.id)}">කැඳවන්න</button>` : '<b>සක්‍රියයි</b>'}
+          </td>
+        </tr>
+      `;
+    }).join('');
+    $('noTokensMsg').style.display = sorted.length ? 'none' : 'block';
+  }
+
+  async function syncTokenStateSummary() {
+    const sorted = [...todayTokens].sort((a, b) => Number(a.tokenNumber) - Number(b.tokenNumber));
+    const serving = sorted.find(t => t.status === 'serving') || null;
+    const waitingList = sorted.filter(t => t.status === 'waiting');
+    const nextTok = waitingList[0] || null;
+    const maxNum = sorted.reduce((m, t) => Math.max(m, Number(t.tokenNumber || 0)), 0);
+
+    await setDoc(doc(db, "ds_token_state", "ududumbara"), {
+      dateKey: todayKey,
+      lastIssuedNumber: maxNum,
+      currentTokenNumber: serving ? serving.tokenNumber : 0,
+      currentTokenCode: serving ? serving.tokenCode : '—',
+      currentPurpose: serving ? (serving.purpose || '') : '',
+      currentVisitor: serving ? (serving.visitorName || '') : '',
+      nextTokenNumber: nextTok ? nextTok.tokenNumber : 0,
+      nextTokenCode: nextTok ? nextTok.tokenCode : '—',
+      nextPurpose: nextTok ? (nextTok.purpose || '') : '',
+      waitingCount: waitingList.length,
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+  }
+
+  $('issueTokenBtn').onclick = async () => {
+    const maxNum = todayTokens.reduce((m, t) => Math.max(m, Number(t.tokenNumber || 0)), 0);
+    const nextNum = maxNum + 1;
+    const tokenCode = formatTokenCode(nextNum);
+    const docId = `${todayKey}_${String(nextNum).padStart(3, '0')}`;
+    const visitorName = $('visitorName').value.trim();
+    const purpose = $('visitPurpose').value;
+    const note = $('visitNote').value.trim();
+
+    const record = {
+      id: docId,
+      dateKey: todayKey,
+      tokenNumber: nextNum,
+      tokenCode,
+      visitorName,
+      purpose,
+      note,
+      status: 'waiting',
+      createdAt: new Date().toISOString()
+    };
+
+    await setDoc(doc(db, "ds_tokens", docId), record, { merge: true });
+    $('visitorName').value = '';
+    $('visitNote').value = '';
+    $('issuedCode').textContent = tokenCode;
+    $('issuedDetails').textContent = `${visitorName ? visitorName + ' · ' : ''}${purpose}`;
+    $('issuedTicketBox').classList.add('show');
+  };
+
+  $('callNextBtn').onclick = async () => {
+    const sorted = [...todayTokens].sort((a, b) => Number(a.tokenNumber) - Number(b.tokenNumber));
+    const current = sorted.find(t => t.status === 'serving');
+    const nextTok = sorted.find(t => t.status === 'waiting');
+    if (!current && !nextTok) { alert('කැඳවීමට ටෝකන් නොමැත.'); return; }
+
+    const batch = writeBatch(db);
+    if (current) {
+      batch.set(doc(db, "ds_tokens", current.id), { status: 'completed', completedAt: new Date().toISOString() }, { merge: true });
+    }
+    if (nextTok) {
+      batch.set(doc(db, "ds_tokens", nextTok.id), { status: 'serving', calledAt: new Date().toISOString() }, { merge: true });
+    }
+    await batch.commit();
+  };
+
+  $('skipCurrentBtn').onclick = async () => {
+    const sorted = [...todayTokens].sort((a, b) => Number(a.tokenNumber) - Number(b.tokenNumber));
+    const current = sorted.find(t => t.status === 'serving');
+    if (!current) { alert('දැනට කැඳවා ඇති ටෝකනයක් නොමැත.'); return; }
+    const nextTok = sorted.find(t => t.status === 'waiting');
+
+    const batch = writeBatch(db);
+    batch.set(doc(db, "ds_tokens", current.id), { status: 'skipped', skippedAt: new Date().toISOString() }, { merge: true });
+    if (nextTok) {
+      batch.set(doc(db, "ds_tokens", nextTok.id), { status: 'serving', calledAt: new Date().toISOString() }, { merge: true });
+    }
+    await batch.commit();
+  };
+
+  $('queueTableBody').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-call-id]');
+    if (!btn) return;
+    const targetId = btn.dataset.callId;
+    const batch = writeBatch(db);
+    todayTokens.filter(t => t.status === 'serving').forEach(t => {
+      batch.set(doc(db, "ds_tokens", t.id), { status: 'completed', completedAt: new Date().toISOString() }, { merge: true });
+    });
+    batch.set(doc(db, "ds_tokens", targetId), { status: 'serving', calledAt: new Date().toISOString() }, { merge: true });
+    await batch.commit();
+  });
+
+  $('resetTokensBtn').onclick = async () => {
+    if (!confirm('අද දින නිකුත් කළ සියලුම ටෝකන් මකා නැවත DS-001 සිට ආරම්භ කරන්නද?')) return;
+    const batch = writeBatch(db);
+    todayTokens.forEach(t => batch.delete(doc(db, "ds_tokens", t.id)));
+    batch.set(doc(db, "ds_token_state", "ududumbara"), {
+      dateKey: todayKey, lastIssuedNumber: 0, currentTokenNumber: 0,
+      currentTokenCode: '—', currentPurpose: '', currentVisitor: '',
+      nextTokenNumber: 0, nextTokenCode: '—', nextPurpose: '', waitingCount: 0,
+      updatedAt: new Date().toISOString()
+    });
+    await batch.commit();
+    $('issuedTicketBox').classList.remove('show');
+  };
+
+  onSnapshot(query(collection(db, "ds_tokens"), where("dateKey", "==", todayKey)), (snapshot) => {
+    todayTokens = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderTokens();
+    syncTokenStateSummary().catch(console.error);
+  });
+</script>
+</body>
+</html>
