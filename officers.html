@@ -177,4 +177,125 @@
     color: var(--muted);
   }
 </style>
-<script src="
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>නිලධාරී පැමිණීම · <span class="ta-txt">அதிகாரிகள் வருகை</span> · <span class="en-txt">OFFICERS</span></h1>
+      <p>උඩදුම්බර ප්‍රාදේශීය ලේකම් කාර්යාලය · සජීවී තත්ත්වය (View Only · 16:30 Auto-Reset)</p>
+    </div>
+    <div class="header-right">
+      <div class="live-pill">
+        <span class="dot warn" id="liveDot"></span>
+        <span id="liveText">සම්බන්ධ වෙමින් · <span class="ta-txt">இணைக்கிறது</span> · <span class="en-txt">Connecting</span></span>
+      </div>
+      <a class="nav-link" href="dashboard.html">📊 Dashboard</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="card-top">
+        <h3>👔 කාර්යාලයේ නිලධාරීන් සිටින / නැති තත්ත්වය</h3>
+        <span class="view-badge">View Only · ඇප් එකෙන් යාවත්කාලීන වේ</span>
+      </div>
+      <p class="sub">
+        නිලධාරීන්ගේ "ඇත / නැත" තත්ත්වය ඇප් එකෙන් වෙනස් කළ සැණින් මෙහි සජීවීව පෙන්වයි. සෑම දිනකම <b>16:30</b> ට ස්වයංක්‍රීයව <b>නැත</b> ලෙස reset වේ.
+      </p>
+
+      <div class="officer-list" id="officerList"></div>
+
+      <div class="meta-note" id="lastUpdatedNote">අවසන් යාවත්කාලීනය: —</div>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const OFFICERS = [
+      { id: "ds", label: "ප්‍රාදේශීය ලේකම් (Divisional Secretary)" },
+      { id: "ads", label: "සහකාර ප්‍රාදේශීය ලේකම් (Assistant Divisional Secretary)" },
+      { id: "acc", label: "ගණකාධිකාරී (Accountant)" },
+      { id: "ao", label: "පරිපාලන නිලධාරී (Administrative Officer)" },
+      { id: "ao_gn", label: "පරිපාලන ග්‍රාම නිලධාරී (Administrative Grama Niladhari)" },
+      { id: "land", label: "ඉඩම් අංශය (Land Branch)" },
+      { id: "sso", label: "සමාජ සේවා නිලධාරී (Social Services Officer)" },
+      { id: "reg", label: "උප්පැන්න / විවාහ / මරණ රෙජිස්ට්‍රාර් (Registrar)" }
+    ];
+
+    let officerStatus = {};
+    OFFICERS.forEach(o => { officerStatus[o.id] = false; });
+
+    const $ = id => document.getElementById(id);
+
+    function getResetSlot(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      const mins = dateObj.getHours() * 60 + dateObj.getMinutes();
+      const period = mins >= (16 * 60 + 30) ? "AFTER_1630" : "BEFORE_1630";
+      return `${y}-${m}-${d}_${period}`;
+    }
+
+    function normalizeOfficers(raw) {
+      const out = {};
+      OFFICERS.forEach(o => {
+        out[o.id] = Boolean(raw && raw[o.id]);
+      });
+      return out;
+    }
+
+    function renderOfficers() {
+      const host = $("officerList");
+      if (!host) return;
+      host.innerHTML = OFFICERS.map(o => {
+        const isYes = Boolean(officerStatus[o.id]);
+        return `
+          <div class="officer-row">
+            <div class="officer-title">${o.label}</div>
+            <span class="badge ${isYes ? "yes" : "no"}">${isYes ? "ඇත" : "නැත"}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function applySnapshotData(data) {
+      if (!data) return;
+      const currentSlot = getResetSlot(new Date());
+      if (data.resetSlot && data.resetSlot !== currentSlot) {
+        officerStatus = normalizeOfficers({});
+      } else {
+        officerStatus = normalizeOfficers(data.officers);
+      }
+      renderOfficers();
+      if (data.updatedAt && $("lastUpdatedNote")) {
+        $("lastUpdatedNote").textContent = "අවසන් යාවත්කාලීනය: " + new Date(Number(data.updatedAt)).toLocaleString("si-LK");
+      }
+    }
+
+    renderOfficers();
+    setInterval(() => renderOfficers(), 30000);
+
+    try {
+      const firebaseConfig = {
+        apiKey: "AIzaSyD0D2QPhkeqDN5Sge7vV3rUMS1rTJX-dek",
+        authDomain: "udadumbara-reception-system.firebaseapp.com",
+        projectId: "udadumbara-reception-system",
+        storageBucket: "udadumbara-reception-system.firebasestorage.app",
+        messagingSenderId: "894735565191",
+        appId: "1:894735565191:android:bef8688ee10e80c0945322"
+      };
+
+      if (window.firebase) {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.firestore();
+        const OFFICER_DOC_REF = db.collection("officer_status").doc("ududumbara");
+
+        OFFICER_DOC_REF.onSnapshot((snap) => {
+          if ($("liveDot")) $("liveDot").classList.remove("warn");
+          if ($("liveText")) $("liveText").innerHTML = 'සජීවීයි · <span class="ta-txt">நேரலை</span> · <span class="en-txt">Live</span>';
