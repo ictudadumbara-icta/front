@@ -392,4 +392,613 @@
     <div class="actions no-print">
       <button type="button" class="btn primary" id="openOfficersPopupBtn">👔 නිලධාරී පැමිණීම (ඇත / නැත)</button>
       <button type="button" class="btn primary" id="openSharedPopupBtn">📋 සේවා ලැයිස්තුව සකසන්න</button>
-      <button type="button"
+      <button type="button" class="btn" id="exportCsvBtn">Excel සඳහා CSV බාගන්න</button>
+      <button type="button" class="btn" id="printBtn">වාර්තාව මුද්‍රණය / PDF</button>
+    </div>
+
+    <section class="card">
+      <h3>සජීවී ප්‍රතිචාර ලේඛනය</h3>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>දිනය / වේලාව</th>
+              <th>ලකුණු</th>
+              <th>තෘප්තිය</th>
+              <th>සේවාව / කාරණය</th>
+              <th>බලාසිටි කාලය</th>
+              <th>හේතුව</th>
+              <th>අදහස</th>
+            </tr>
+          </thead>
+          <tbody id="recordsTableBody"></tbody>
+        </table>
+        <div id="emptyRecordsMsg" class="empty">තවම ප්‍රතිචාර ලැබී නැත.</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop no-print" id="officersModal" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-body">
+        <div class="modal-head">
+          <h3>👔 නිලධාරීන්ගේ පැමිණීම (ඇත / නැත)</h3>
+          <button type="button" class="modal-close" id="closeOfficersPopupBtn">✕</button>
+        </div>
+        <p class="small">
+          නිලධාරීන්ගේ සිටීමේ තත්ත්වය මාරු කර සුරකින්න. <b>Officers View (`officers.html`)</b> සහ <b>ඇප් එක</b> සමඟ සජීවීව Sync වේ (සෑම දිනකම <b>16:30</b> ට ස්වයංක්‍රීයව "නැත" ලෙස Reset වේ).
+        </p>
+        <div class="shared-list" id="popupOfficerList"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn soft-danger" id="popupResetOfficersBtn">සියල්ල "නැත"</button>
+        <button type="button" class="btn" id="cancelOfficersPopupBtn">වසන්න</button>
+        <button type="button" class="btn success" id="saveOfficersPopupBtn">සුරකින්න & Sync කරන්න</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop no-print" id="sharedListModal" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-body">
+        <div class="modal-head">
+          <h3>📋 සේවා ලැයිස්තුව සකසන්න</h3>
+          <button type="button" class="modal-close" id="closeSharedPopupBtn">✕</button>
+        </div>
+        <p class="small">
+          මෙහි ඇතුළත් කරන හෝ වෙනස් කරන අයිතම Firestore හරහා ඇප් එකේ <b>සේවා dropdown එකට</b> සජීවීව සමමුහුර්ත (sync) වේ.
+        </p>
+        <div class="modal-add-row">
+          <input id="newSharedItemInput" type="text" placeholder="අලුත් සේවාවක් ලියන්න...">
+          <button type="button" class="btn primary" id="addSharedItemBtn">+ එක් කරන්න</button>
+        </div>
+        <div class="shared-list" id="sharedItemList"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="cancelSharedPopupBtn">වසන්න</button>
+        <button type="button" class="btn success" id="saveSharedPopupBtn">සුරකින්න & Sync කරන්න</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    const COL_RECORDS = "satisfaction_records";
+    const RESET_SLOT_KEY = "ds_officer_reset_slot_v1";
+
+    const SCORE_LABELS = {
+      1: "ඉතා අතෘප්තිමත්",
+      2: "අතෘප්තිමත්",
+      3: "මධ්‍යස්ථයි",
+      4: "තෘප්තිමත්",
+      5: "ඉතා තෘප්තිමත්"
+    };
+
+    const OFFICERS = [
+      "ප්‍රාදේශීය ලේකම්",
+      "සහකාර ප්‍රාදේශීය ලේකම්",
+      "ගණකාධිකාරී",
+      "සහකාර අධ්‍යක්ෂ(සැළසුම්)",
+      "පරිපාලන නිලධාරී",
+      "පරිපාලන ග්‍රාම නිලධාරී",
+      "අතිරේක දිස්ත්‍රීක් රෙජිස්ට්‍රාර්"
+    ];
+
+    const DEFAULT_SHARED_ITEMS = [
+      "ඉඩම් සම්බන්ධ කටයුතු",
+      "සුබසාධන / සහනාධාර",
+      "සහතික / ලේඛන අනුමැතිය",
+      "බලපත්‍ර / අවසර පත්‍ර",
+      "පරිපාලන / ආයතනික කටයුතු",
+      "මහජන පැමිණිලි / විමසීම්",
+      "වෙනත් කාරණයක්"
+    ];
+
+    let records = [];
+    let sharedItems = DEFAULT_SHARED_ITEMS.slice();
+    let draftSharedItems = DEFAULT_SHARED_ITEMS.slice();
+    let officerStatus = {};
+    let draftOfficerStatus = {};
+
+    OFFICERS.forEach(function (name) {
+      officerStatus[name] = false;
+      draftOfficerStatus[name] = false;
+    });
+
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function escapeHTML(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    function pct(part, total) {
+      return total ? Math.round((part / total) * 100) : 0;
+    }
+
+    function getResetSlot(dateObj) {
+      const d = dateObj || new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      const mins = d.getHours() * 60 + d.getMinutes();
+      const period = mins >= (16 * 60 + 30) ? "AFTER_1630" : "BEFORE_1630";
+      return y + "-" + m + "-" + day + "_" + period;
+    }
+
+    function normalizeOfficers(raw) {
+      const out = {};
+      OFFICERS.forEach(function (name) {
+        const v = raw && Object.prototype.hasOwnProperty.call(raw, name) ? raw[name] : false;
+        out[name] = (v === true || v === "ඇත" || v === 1 || v === "1");
+      });
+      return out;
+    }
+
+    function normalizeSharedItems(rawList) {
+      const cleaned = Array.isArray(rawList)
+        ? rawList.map(function (x) { return String(x || "").trim(); }).filter(Boolean)
+        : [];
+      return cleaned.length ? Array.from(new Set(cleaned)) : DEFAULT_SHARED_ITEMS.slice();
+    }
+
+    function renderBarChart(containerId, items, total) {
+      const el = $(containerId);
+      if (!el) return;
+      if (!items.length) {
+        el.innerHTML = '<div class="empty">දත්ත නොමැත.</div>';
+        return;
+      }
+      el.innerHTML = items.map(function (it) {
+        const p = pct(it.value, total);
+        return (
+          '<div class="barrow">' +
+            "<span>" + escapeHTML(it.label) + "</span>" +
+            '<div class="track"><div class="fill" style="width:' + p + '%"></div></div>' +
+            "<b>" + it.value + ' <small class="sub">(' + p + "%)</small></b>" +
+          "</div>"
+        );
+      }).join("");
+    }
+
+    function topReason() {
+      const counts = {};
+      records.filter(function (r) { return r.reason; }).forEach(function (r) {
+        counts[r.reason] = (counts[r.reason] || 0) + 1;
+      });
+      const sorted = Object.entries(counts).sort(function (a, b) { return b[1] - a[1]; });
+      return sorted[0] ? sorted[0][0] : "";
+    }
+
+    function renderDashboard() {
+      const n = records.length;
+      const sum = records.reduce(function (acc, r) { return acc + Number(r.score || 0); }, 0);
+      const avg = n ? sum / n : 0;
+      const sat = records.filter(function (r) { return Number(r.score) >= 4; }).length;
+      const dis = records.filter(function (r) { return Number(r.score) <= 2; }).length;
+
+      if ($("totalCount")) $("totalCount").textContent = n;
+      if ($("satPct")) $("satPct").textContent = n ? pct(sat, n) + "%" : "—";
+      if ($("avgScore")) $("avgScore").textContent = n ? avg.toFixed(2) : "—";
+      if ($("disPct")) $("disPct").textContent = n ? pct(dis, n) + "%" : "—";
+
+      renderBarChart(
+        "ratingChart",
+        [5, 4, 3, 2, 1].map(function (s) {
+          return {
+            label: SCORE_LABELS[s],
+            value: records.filter(function (r) { return Number(r.score) === s; }).length
+          };
+        }),
+        n
+      );
+
+      const svcMap = {};
+      records.forEach(function (r) {
+        const key = r.service || "සඳහන් කර නැත";
+        svcMap[key] = (svcMap[key] || 0) + 1;
+      });
+      renderBarChart(
+        "serviceChart",
+        Object.entries(svcMap).sort(function (a, b) { return b[1] - a[1]; }).map(function (entry) {
+          return { label: entry[0], value: entry[1] };
+        }),
+        n
+      );
+
+      const waitMap = {};
+      records.forEach(function (r) {
+        const key = r.wait || "සඳහන් කර නැත";
+        waitMap[key] = (waitMap[key] || 0) + 1;
+      });
+      renderBarChart(
+        "waitChart",
+        Object.entries(waitMap).sort(function (a, b) { return a[0].localeCompare(b[0], "si"); }).map(function (entry) {
+          return { label: entry[0], value: entry[1] };
+        }),
+        n
+      );
+
+      if ($("insightsBox")) {
+        $("insightsBox").innerHTML = n
+          ? (
+            "<p>ප්‍රතිචාර අතරින් <b>" + pct(sat, n) + "%</b> ක් තෘප්තිමත් හෝ ඉතා තෘප්තිමත් වේ.</p>" +
+            "<p>සාමාන්‍ය ලකුණ <b>" + avg.toFixed(2) + " / 5</b> කි.</p>" +
+            "<p>අඩු ලකුණු (1–2) ලැබී ඇත්තේ <b>" + dis + "</b> කි.</p>" +
+            "<p>නිතර සඳහන් හේතු: " + escapeHTML(topReason() || "තවම හේතු සඳහන් කර නැත.") + "</p>"
+          )
+          : "තවම දත්ත නොමැත. ප්‍රතිචාර ලැබුණු පසු සාරාංශය මෙහි පෙන්වයි.";
+      }
+
+      const sortedRows = records.slice().sort(function (a, b) {
+        return String(b.date || "").localeCompare(String(a.date || ""));
+      });
+      if ($("recordsTableBody")) {
+        $("recordsTableBody").innerHTML = sortedRows.map(function (r) {
+          const dtStr = r.date ? new Date(r.date).toLocaleString("si-LK") : "—";
+          const sc = Number(r.score || 0);
+          return (
+            "<tr>" +
+              "<td>" + escapeHTML(dtStr) + "</td>" +
+              "<td>" + sc + "/5</td>" +
+              "<td>" + escapeHTML(SCORE_LABELS[sc] || "—") + "</td>" +
+              "<td>" + escapeHTML(r.service || "—") + "</td>" +
+              "<td>" + escapeHTML(r.wait || "—") + "</td>" +
+              "<td>" + escapeHTML(r.reason || "—") + "</td>" +
+              "<td>" + escapeHTML(r.comment || "—") + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+      if ($("emptyRecordsMsg")) {
+        $("emptyRecordsMsg").style.display = n ? "none" : "block";
+      }
+    }
+
+    let db = null;
+    let auth = null;
+    let serviceConfigRef = null;
+    let officerDocRef = null;
+    let authReadyPromise = Promise.resolve();
+
+    function ensureSignedIn() {
+      if (!auth) return Promise.resolve();
+      if (auth.currentUser) return Promise.resolve();
+      return authReadyPromise;
+    }
+
+    function renderDraftOfficersList() {
+      const host = $("popupOfficerList");
+      if (!host) return;
+      host.innerHTML = OFFICERS.map(function (name, idx) {
+        const isYes = Boolean(draftOfficerStatus[name]);
+        return (
+          '<div class="shared-row">' +
+            "<span>" + escapeHTML(name) + "</span>" +
+            '<div class="off-toggle-group">' +
+              '<button type="button" class="off-pill ' + (isYes ? "yes-active" : "") + '" data-off-idx="' + idx + '" data-off-val="1">ඇත</button>' +
+              '<button type="button" class="off-pill ' + (!isYes ? "no-active" : "") + '" data-off-idx="' + idx + '" data-off-val="0">නැත</button>' +
+            "</div>" +
+          "</div>"
+        );
+      }).join("");
+    }
+
+    function openOfficersModal() {
+      draftOfficerStatus = Object.assign({}, officerStatus);
+      renderDraftOfficersList();
+      if ($("officersModal")) {
+        $("officersModal").classList.add("show");
+        $("officersModal").setAttribute("aria-hidden", "false");
+      }
+    }
+
+    function closeOfficersModal() {
+      if ($("officersModal")) {
+        $("officersModal").classList.remove("show");
+        $("officersModal").setAttribute("aria-hidden", "true");
+      }
+    }
+
+    if ($("openOfficersPopupBtn")) $("openOfficersPopupBtn").addEventListener("click", openOfficersModal);
+    if ($("closeOfficersPopupBtn")) $("closeOfficersPopupBtn").addEventListener("click", closeOfficersModal);
+    if ($("cancelOfficersPopupBtn")) $("cancelOfficersPopupBtn").addEventListener("click", closeOfficersModal);
+    if ($("officersModal")) {
+      $("officersModal").addEventListener("click", function (e) {
+        if (e.target === $("officersModal")) closeOfficersModal();
+      });
+    }
+
+    if ($("popupOfficerList")) {
+      $("popupOfficerList").addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-off-idx]");
+        if (!btn) return;
+        const name = OFFICERS[Number(btn.getAttribute("data-off-idx"))];
+        if (!name) return;
+        draftOfficerStatus[name] = (btn.getAttribute("data-off-val") === "1");
+        renderDraftOfficersList();
+      });
+    }
+
+    if ($("popupResetOfficersBtn")) {
+      $("popupResetOfficersBtn").addEventListener("click", function () {
+        draftOfficerStatus = normalizeOfficers({});
+        renderDraftOfficersList();
+      });
+    }
+
+    function persistOfficersToFirestore(nextStatus, showAlert) {
+      const normalized = normalizeOfficers(nextStatus);
+      const slot = getResetSlot(new Date());
+      officerStatus = Object.assign({}, normalized);
+      try { localStorage.setItem(RESET_SLOT_KEY, slot); } catch (e) {}
+
+      if (!officerDocRef) {
+        if (showAlert) alert("නිලධාරී තත්ත්වය සුරකින ලදී (Firebase සම්බන්ධ වූ පසු Sync වේ).");
+        return Promise.resolve();
+      }
+
+      return ensureSignedIn().then(function () {
+        return officerDocRef.set({
+          office: "උඩදුම්බර ප්‍රාදේශීය ලේකම් කාර්යාලය",
+          officers: normalized,
+          resetSlot: slot,
+          updatedAt: Date.now()
+        }, { merge: true });
+      }).then(function () {
+        if (showAlert) {
+          alert("නිලධාරී පැමිණීම සුරකින ලද අතර Sync විය.");
+        }
+      });
+    }
+
+    if ($("saveOfficersPopupBtn")) {
+      $("saveOfficersPopupBtn").addEventListener("click", function () {
+        persistOfficersToFirestore(draftOfficerStatus, true)
+          .then(function () { closeOfficersModal(); })
+          .catch(function (err) {
+            console.error("Save officers error:", err);
+            alert("නිලධාරී තත්ත්වය Sync කිරීමේදී දෝෂයක් ඇති විය: " + ((err && (err.code || err.message)) || ""));
+          });
+      });
+    }
+
+    function checkAutoReset1630(remoteSlot) {
+      const currentSlot = getResetSlot(new Date());
+      let localSlot = "";
+      try { localSlot = localStorage.getItem(RESET_SLOT_KEY) || ""; } catch (e) {}
+      const effectiveSlot = remoteSlot || localSlot;
+      if (!effectiveSlot) {
+        try { localStorage.setItem(RESET_SLOT_KEY, currentSlot); } catch (e) {}
+        return Promise.resolve(false);
+      }
+      if (effectiveSlot !== currentSlot) {
+        return persistOfficersToFirestore(normalizeOfficers({}), false)
+          .then(function () { return true; })
+          .catch(function () { return false; });
+      }
+      return Promise.resolve(false);
+    }
+
+    function renderDraftSharedList() {
+      const host = $("sharedItemList");
+      if (!host) return;
+      host.innerHTML = draftSharedItems.map(function (item, idx) {
+        return (
+          '<div class="shared-row">' +
+            "<span>" + escapeHTML(item) + "</span>" +
+            '<button type="button" class="btn soft-danger" style="padding:6px 10px" data-del-shared="' + idx + '">ඉවත් කරන්න</button>' +
+          "</div>"
+        );
+      }).join("") || '<div class="empty">අයිතම නොමැත.</div>';
+    }
+
+    function openSharedModal() {
+      draftSharedItems = sharedItems.slice();
+      renderDraftSharedList();
+      if ($("newSharedItemInput")) $("newSharedItemInput").value = "";
+      if ($("sharedListModal")) {
+        $("sharedListModal").classList.add("show");
+        $("sharedListModal").setAttribute("aria-hidden", "false");
+      }
+      if ($("newSharedItemInput")) $("newSharedItemInput").focus();
+    }
+
+    function closeSharedModal() {
+      if ($("sharedListModal")) {
+        $("sharedListModal").classList.remove("show");
+        $("sharedListModal").setAttribute("aria-hidden", "true");
+      }
+    }
+
+    if ($("openSharedPopupBtn")) $("openSharedPopupBtn").addEventListener("click", openSharedModal);
+    if ($("closeSharedPopupBtn")) $("closeSharedPopupBtn").addEventListener("click", closeSharedModal);
+    if ($("cancelSharedPopupBtn")) $("cancelSharedPopupBtn").addEventListener("click", closeSharedModal);
+    if ($("sharedListModal")) {
+      $("sharedListModal").addEventListener("click", function (e) {
+        if (e.target === $("sharedListModal")) closeSharedModal();
+      });
+    }
+
+    if ($("addSharedItemBtn")) {
+      $("addSharedItemBtn").addEventListener("click", function () {
+        const inp = $("newSharedItemInput");
+        const val = inp ? String(inp.value || "").trim() : "";
+        if (!val) {
+          alert("සේවාවක් ලියන්න.");
+          return;
+        }
+        if (draftSharedItems.indexOf(val) === -1) {
+          draftSharedItems.push(val);
+        }
+        if (inp) inp.value = "";
+        renderDraftSharedList();
+      });
+    }
+
+    if ($("newSharedItemInput")) {
+      $("newSharedItemInput").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if ($("addSharedItemBtn")) $("addSharedItemBtn").click();
+        }
+      });
+    }
+
+    if ($("sharedItemList")) {
+      $("sharedItemList").addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-del-shared]");
+        if (!btn) return;
+        const idx = Number(btn.getAttribute("data-del-shared"));
+        draftSharedItems.splice(idx, 1);
+        renderDraftSharedList();
+      });
+    }
+
+    if ($("saveSharedPopupBtn")) {
+      $("saveSharedPopupBtn").addEventListener("click", function () {
+        const cleaned = normalizeSharedItems(draftSharedItems);
+        if (!cleaned.length) {
+          alert("අවම වශයෙන් එක් සේවාවක්වත් තිබිය යුතුයි.");
+          return;
+        }
+        sharedItems = cleaned.slice();
+        if (!serviceConfigRef) {
+          closeSharedModal();
+          alert("සේවා ලැයිස්තුව සුරකින ලදී (Firebase සම්බන්ධ වූ පසු Sync වේ).");
+          return;
+        }
+        ensureSignedIn().then(function () {
+          return serviceConfigRef.set({
+            services: cleaned,
+            updatedAt: Date.now()
+          }, { merge: true });
+        }).then(function () {
+          closeSharedModal();
+          alert("සේවා ලැයිස්තුව Firestore වෙත සුරකින ලද අතර ඇප් එකට Sync විය.");
+        }).catch(function (err) {
+          console.error("Failed saving shared services:", err);
+          alert("Firestore වෙත Sync කිරීමේදී දෝෂයක් ඇති විය: " + ((err && (err.code || err.message)) || ""));
+        });
+      });
+    }
+
+    if ($("exportCsvBtn")) {
+      $("exportCsvBtn").addEventListener("click", function () {
+        const headers = ["දිනය හා වේලාව", "ලකුණු", "තෘප්තිමත්භාවය", "සේවාව / කාරණය", "බලාසිටි කාලය", "හේතුව", "අදහස"];
+        const rows = records.map(function (r) {
+          const sc = Number(r.score || 0);
+          return [
+            r.date ? new Date(r.date).toLocaleString("si-LK") : "",
+            sc,
+            SCORE_LABELS[sc] || "",
+            r.service || "",
+            r.wait || "",
+            r.reason || "",
+            r.comment || ""
+          ];
+        });
+        const q = function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
+        const csvContent = "\uFEFF" + [headers].concat(rows).map(function (row) { return row.map(q).join(","); }).join("\r\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "sewa_thrupthiya_dashboard_" + new Date().toISOString().slice(0, 10) + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+    }
+
+    if ($("printBtn")) {
+      $("printBtn").addEventListener("click", function () { window.print(); });
+    }
+
+    renderDashboard();
+    checkAutoReset1630();
+    setInterval(function () { checkAutoReset1630(); }, 30000);
+
+    try {
+      if (window.firebase && typeof window.firebase.firestore === "function") {
+        const firebaseConfig = {
+          apiKey: "AIzaSyD0D2QPhkeqDN5Sge7vV3rUMS1rTJX-dek",
+          authDomain: "udadumbara-reception-system.firebaseapp.com",
+          projectId: "udadumbara-reception-system",
+          storageBucket: "udadumbara-reception-system.firebasestorage.app",
+          messagingSenderId: "894735565191",
+          appId: "1:894735565191:android:bef8688ee10e80c0945322"
+        };
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.firestore();
+        auth = typeof firebase.auth === "function" ? firebase.auth() : null;
+        if (auth) {
+          authReadyPromise = auth.signInAnonymously().catch(function (err) {
+            console.warn("Anonymous auth warning:", err);
+          });
+        }
+        serviceConfigRef = db.collection("ds_service_config").doc("ududumbara");
+        officerDocRef = db.collection("officer_status").doc("ududumbara");
+
+        db.collection(COL_RECORDS).onSnapshot(function (snap) {
+          if ($("liveDot")) $("liveDot").classList.remove("warn");
+          if ($("liveText")) {
+            $("liveText").innerHTML = 'සජීවීයි · <span class="ta-txt">நேரலை</span> · <span class="en-txt">Live</span>';
+          }
+          records = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+          renderDashboard();
+        }, function (err) {
+          console.error("Records snapshot error:", err);
+          if ($("liveDot")) $("liveDot").classList.add("warn");
+          if ($("liveText")) {
+            $("liveText").innerHTML = 'දෝෂයකි · <span class="ta-txt">பிழை</span> · <span class="en-txt">Error</span>';
+          }
+        });
+
+        serviceConfigRef.onSnapshot(function (snap) {
+          if (snap && snap.exists && Array.isArray(snap.data().services)) {
+            sharedItems = normalizeSharedItems(snap.data().services);
+            if ($("sharedListModal") && $("sharedListModal").classList.contains("show")) {
+              draftSharedItems = sharedItems.slice();
+              renderDraftSharedList();
+            }
+          }
+        }, function (err) {
+          console.error("Service config snapshot error:", err);
+        });
+
+        officerDocRef.onSnapshot(function (snap) {
+          if (snap && snap.exists) {
+            const data = snap.data() || {};
+            checkAutoReset1630(data.resetSlot || "").then(function (wasReset) {
+              if (!wasReset && data.officers) {
+                officerStatus = normalizeOfficers(data.officers);
+                if (data.resetSlot) {
+                  try { localStorage.setItem(RESET_SLOT_KEY, data.resetSlot); } catch (e) {}
+                }
+                if ($("officersModal") && $("officersModal").classList.contains("show")) {
+                  draftOfficerStatus = Object.assign({}, officerStatus);
+                  renderDraftOfficersList();
+                }
+              }
+            });
+          }
+        }, function (err) {
+          console.error("Officer snapshot error:", err);
+        });
+      }
+    } catch (e) {
+      console.error("Firebase init failed on dashboard.html:", e);
+    }
+  })();
+  </script>
+</body>
+</html>
