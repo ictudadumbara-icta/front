@@ -253,6 +253,23 @@
       return out;
     }
 
+    function formatUpdatedAt(rawVal) {
+      if (!rawVal) return "";
+      let d = null;
+      if (typeof rawVal === "object" && typeof rawVal.toDate === "function") {
+        d = rawVal.toDate();
+      } else if (typeof rawVal === "object" && typeof rawVal.seconds === "number") {
+        d = new Date(rawVal.seconds * 1000);
+      } else if (typeof rawVal === "number") {
+        d = new Date(rawVal);
+      } else {
+        const num = Number(rawVal);
+        d = !Number.isNaN(num) && String(rawVal).trim() !== "" ? new Date(num) : new Date(rawVal);
+      }
+      if (!d || Number.isNaN(d.getTime())) return "";
+      return d.toLocaleString("si-LK");
+    }
+
     function renderOfficers() {
       const host = $("officerList");
       if (!host) return;
@@ -276,13 +293,12 @@
         officerStatus = normalizeOfficers(data.officers);
       }
       renderOfficers();
-      if (data.updatedAt && $("lastUpdatedNote")) {
-        $("lastUpdatedNote").textContent =
-          "අවසන් යාවත්කාලීනය: " + new Date(Number(data.updatedAt)).toLocaleString("si-LK");
+      const formattedTime = formatUpdatedAt(data.updatedAt);
+      if ($("lastUpdatedNote")) {
+        $("lastUpdatedNote").textContent = "අවසන් යාවත්කාලීනය: " + (formattedTime || "—");
       }
     }
 
-    // පළමුව සියලුම නිලධාරීන්ගේ නම් සහ "නැත" තත්ත්වය වහාම පෙන්වන්න
     renderOfficers();
     setInterval(function () {
       renderOfficers();
