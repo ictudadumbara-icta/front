@@ -144,22 +144,6 @@
   .sub { color: var(--muted); font-size: 0.92rem; line-height: 1.55; }
   .small { color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
 
-  label {
-    display: block;
-    font-weight: 700;
-    margin: 10px 0 5px;
-    font-size: 0.9rem;
-  }
-  input, select {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1.5px solid var(--line);
-    border-radius: 11px;
-    background: var(--soft-bg);
-    color: var(--ink);
-    font: inherit;
-  }
-
   .barrow {
     display: grid;
     grid-template-columns: 130px 1fr 68px;
@@ -206,27 +190,10 @@
     border-color: var(--green);
     color: #ffffff;
   }
-  .btn.danger {
-    background: var(--red);
-    border-color: var(--red);
-    color: #ffffff;
-  }
   .btn.soft-danger {
     background: #fef2f2;
     border-color: #fecaca;
     color: var(--red);
-  }
-
-  .token-summary-box {
-    background: var(--soft-bg);
-    border: 1.5px solid var(--line);
-    border-radius: 14px;
-    padding: 14px;
-    margin-bottom: 12px;
-  }
-  .token-summary-box p {
-    margin: 4px 0;
-    font-size: 0.92rem;
   }
 
   .tablewrap {
@@ -255,6 +222,7 @@
     padding: 22px;
   }
 
+  /* Popup Modal for Shared Service List */
   .modal-backdrop {
     display: none;
     position: fixed;
@@ -321,7 +289,12 @@
   }
   .modal-add-row input {
     flex: 1;
-    margin: 0;
+    padding: 10px 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 11px;
+    background: var(--soft-bg);
+    color: var(--ink);
+    font: inherit;
   }
   .shared-list {
     display: flex;
@@ -352,7 +325,7 @@
     .barrow { grid-template-columns: 98px 1fr 58px; }
   }
   @media print {
-    header, .actions, .modal-backdrop, .no-print, #tokenSection { display: none !important; }
+    header, .actions, .modal-backdrop, .no-print { display: none !important; }
     .card, .stat { box-shadow: none; }
   }
 </style>
@@ -364,14 +337,14 @@
   <header>
     <div>
       <h1>සේවාලාභී තෘප්තිමත්භාවය · <span class="ta-txt">சேவையாளர் திருப்தி</span> · <span class="en-txt">DASHBOARD</span></h1>
-      <p>උඩදුම්බර ප්‍රාදේශීය ලේකම් කාර්යාලය · Real-Time Cloud Analytics & Token Control</p>
+      <p>උඩදුම්බර ප්‍රාදේශීය ලේකම් කාර්යාලය · Real-Time Cloud Analytics</p>
     </div>
     <div class="header-right">
       <div class="live-pill">
         <span class="dot warn" id="liveDot"></span>
         <span id="liveText">සම්බන්ධ වෙමින් · <span class="ta-txt">இணைக்கிறது</span> · <span class="en-txt">Connecting</span></span>
       </div>
-      <a class="nav-link" href="token.html">📺 Token Display</a>
+      <a class="nav-link" href="officers.html">👔 Officers</a>
     </div>
   </header>
 
@@ -391,60 +364,10 @@
     </section>
 
     <div class="actions no-print">
-      <button type="button" class="btn primary" id="openSharedPopupBtn">📋 සේවා / පැමිණි කාරණා ලැයිස්තුව සකසන්න</button>
+      <button type="button" class="btn primary" id="openSharedPopupBtn">📋 සේවා ලැයිස්තුව සකසන්න</button>
       <button type="button" class="btn" id="exportCsvBtn">Excel සඳහා CSV බාගන්න</button>
       <button type="button" class="btn" id="printBtn">වාර්තාව මුද්‍රණය / PDF</button>
     </div>
-
-    <section class="grid2" id="tokenSection">
-      <div class="card">
-        <h3>🎫 ටෝකන් ලියාපදිංචිය (අලුත් ටෝකන් නිකුත් කිරීම)</h3>
-        <p class="small">අද දිනය: <b id="todayDateLabel"></b> · පෝලිමේ රැඳී සිටින ගණන: <b id="regWaitingCount">0</b></p>
-
-        <label for="visitorNameInput">සේවාලාභියාගේ නම (විකල්පයකි)</label>
-        <input id="visitorNameInput" type="text" placeholder="උදා: කේ. ඒ. පෙරේරා">
-
-        <label for="visitPurposeSelect">පැමිණි කාරණය</label>
-        <select id="visitPurposeSelect"></select>
-
-        <label for="visitNoteInput">කෙටි සටහනක් (විකල්පයකි)</label>
-        <input id="visitNoteInput" type="text" placeholder="අවශ්‍ය නම් කෙටි විස්තරයක්...">
-
-        <div class="actions" style="margin-bottom:6px">
-          <button type="button" class="btn primary" id="issueTokenBtn">ටෝකන් නිකුත් කරන්න</button>
-        </div>
-        <p id="issueStatusMsg" class="small" style="font-weight:700;color:var(--green);margin:6px 0 0"></p>
-      </div>
-
-      <div class="card">
-        <h3>📺 ටෝකන් පාලනය</h3>
-        <div class="token-summary-box">
-          <p>දැනට කැඳවන ටෝකනය: <b id="ctrlNowCode" style="font-size:1.25rem;color:var(--blue)">—</b> (<span id="ctrlNowName">—</span>)</p>
-          <p>මීළඟ ටෝකනය: <b id="ctrlNextCode" style="font-size:1.1rem">—</b> (<span id="ctrlNextName">—</span>) · පෝලිමේ: <b id="ctrlWaitingCount">0</b></p>
-        </div>
-
-        <div class="actions" style="margin:8px 0 12px">
-          <button type="button" class="btn success" id="callNextTokenBtn">▶ ඊළඟ ටෝකනය කැඳවන්න</button>
-          <button type="button" class="btn" id="skipTokenBtn">⏭ මඟහරින්න</button>
-          <button type="button" class="btn danger" id="resetTokensBtn">🔄 Reset</button>
-        </div>
-
-        <div class="tablewrap" style="max-height:240px">
-          <table>
-            <thead>
-              <tr>
-                <th>ටෝකනය</th>
-                <th>නම</th>
-                <th>කාරණය</th>
-                <th>තත්ත්වය</th>
-                <th>ක්‍රියාව</th>
-              </tr>
-            </thead>
-            <tbody id="tokenControlBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
 
     <section class="card">
       <h3>සජීවී ප්‍රතිචාර ලේඛනය</h3>
@@ -472,16 +395,15 @@
     <div class="modal-box">
       <div class="modal-body">
         <div class="modal-head">
-          <h3>📋 සේවා / පැමිණි කාරණා ලැයිස්තුව</h3>
+          <h3>📋 සේවා ලැයිස්තුව සකසන්න</h3>
           <button type="button" class="modal-close" id="closeSharedPopupBtn">✕</button>
         </div>
         <p class="small">
-          මෙහි ඇතුළත් කරන හෝ වෙනස් කරන අයිතම Firestore හරහා ඇප් එකේ
-          <b>ප්‍රතිචාර ෆෝරමයේ සේවා dropdown එකටත්</b>, <b>ටෝකන් ලියාපදිංචියේ පැමිණි කාරණය dropdown එකටත්</b> සමමුහුර්ත (sync) වේ.
+          මෙහි ඇතුළත් කරන හෝ වෙනස් කරන අයිතම Firestore හරහා ඇප් එකේ <b>සේවා dropdown එකට</b> සජීවීව සමමුහුර්ත (sync) වේ.
         </p>
 
         <div class="modal-add-row">
-          <input id="newSharedItemInput" type="text" placeholder="අලුත් සේවාවක් හෝ කාරණයක් ලියන්න...">
+          <input id="newSharedItemInput" type="text" placeholder="අලුත් සේවාවක් ලියන්න...">
           <button type="button" class="btn primary" id="addSharedItemBtn">+ එක් කරන්න</button>
         </div>
 
@@ -526,7 +448,6 @@
     }
 
     const COL_RECORDS = "satisfaction_records";
-    const COL_TOKENS = "ds_tokens";
     const SERVICE_CONFIG_REF = db.collection("ds_service_config").doc("ududumbara");
 
     const SCORE_LABELS = {
@@ -535,13 +456,6 @@
       3: "මධ්‍යස්ථයි",
       4: "තෘප්තිමත්",
       5: "ඉතා තෘප්තිමත්"
-    };
-
-    const TOKEN_STATUS_LABELS = {
-      waiting: "පෝලිමේ ඇත",
-      serving: "දැනට හමුවේ",
-      completed: "අවසන්",
-      skipped: "මඟහැර ඇත"
     };
 
     const DEFAULT_SHARED_ITEMS = [
@@ -555,20 +469,10 @@
     ];
 
     let records = [];
-    let tokens = [];
     let sharedItems = [...DEFAULT_SHARED_ITEMS];
     let draftSharedItems = [...DEFAULT_SHARED_ITEMS];
 
     const $ = id => document.getElementById(id);
-
-    function getTodayKey() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    }
-
-    function formatTokenCode(num) {
-      return "DS-" + String(num).padStart(3, "0");
-    }
 
     function escapeHTML(s) {
       return String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -585,18 +489,6 @@
         ? rawList.map(x => String(x || "").trim()).filter(Boolean)
         : [];
       return cleaned.length ? [...new Set(cleaned)] : [...DEFAULT_SHARED_ITEMS];
-    }
-
-    function renderPurposeDropdown() {
-      const sel = $("visitPurposeSelect");
-      if (!sel) return;
-      const prev = sel.value;
-      sel.innerHTML = sharedItems
-        .map(item => `<option value="${escapeHTML(item)}">${escapeHTML(item)}</option>`)
-        .join("");
-      if (prev && sharedItems.includes(prev)) {
-        sel.value = prev;
-      }
     }
 
     function renderBarChart(containerId, items, total) {
@@ -697,161 +589,6 @@
       $("emptyRecordsMsg").style.display = n ? "none" : "block";
     }
 
-    function renderTokensUI() {
-      const today = getTodayKey();
-      if ($("todayDateLabel")) $("todayDateLabel").textContent = today;
-
-      const sorted = [...tokens]
-        .filter(t => t && t.dateKey === today)
-        .sort((a, b) => Number(a.tokenNumber || 0) - Number(b.tokenNumber || 0));
-
-      const serving = sorted.find(t => t.status === "serving") || null;
-      const waiting = sorted.filter(t => t.status === "waiting");
-      const n1 = waiting[0] || null;
-
-      if ($("regWaitingCount")) $("regWaitingCount").textContent = waiting.length;
-      if ($("ctrlNowCode")) $("ctrlNowCode").textContent = serving ? (serving.tokenCode || "—") : "—";
-      if ($("ctrlNowName")) $("ctrlNowName").textContent = serving ? (serving.visitorName || "—") : "—";
-      if ($("ctrlNextCode")) $("ctrlNextCode").textContent = n1 ? (n1.tokenCode || "—") : "—";
-      if ($("ctrlNextName")) $("ctrlNextName").textContent = n1 ? (n1.visitorName || "—") : "—";
-      if ($("ctrlWaitingCount")) $("ctrlWaitingCount").textContent = waiting.length;
-
-      if ($("tokenControlBody")) {
-        $("tokenControlBody").innerHTML = sorted.map(t => `
-          <tr>
-            <td><b>${escapeHTML(t.tokenCode || "—")}</b></td>
-            <td>${escapeHTML(t.visitorName || "—")}</td>
-            <td>${escapeHTML(t.purpose || "—")}</td>
-            <td>${escapeHTML(TOKEN_STATUS_LABELS[t.status] || t.status || "—")}</td>
-            <td>
-              ${t.status !== "serving"
-                ? `<button type="button" class="btn" style="padding:5px 9px" data-call-token="${escapeHTML(t.id)}">කැඳවන්න</button>`
-                : "<b>සක්‍රියයි</b>"}
-            </td>
-          </tr>
-        `).join("") || '<tr><td colspan="5" class="empty">අද දින ටෝකන් නැත</td></tr>';
-      }
-    }
-
-    async function upsertTokenDoc(tokenObj) {
-      await ensureSignedIn();
-      const safeDateKey = tokenObj.dateKey || getTodayKey();
-      await db.collection(COL_TOKENS).doc(tokenObj.id).set({
-        ...tokenObj,
-        dateKey: safeDateKey,
-        lastSyncedAt: Date.now()
-      }, { merge: true });
-    }
-
-    $("issueTokenBtn").addEventListener("click", async () => {
-      const today = getTodayKey();
-      const maxNum = tokens
-        .filter(t => t.dateKey === today)
-        .reduce((m, t) => Math.max(m, Number(t.tokenNumber || 0)), 0);
-      const nextNum = maxNum + 1;
-      const tokenCode = formatTokenCode(nextNum);
-      const docId = `${today}_${String(nextNum).padStart(3, "0")}`;
-      const visitorName = ($("visitorNameInput").value || "").trim();
-      const purpose = ($("visitPurposeSelect").value || sharedItems[0] || "");
-      const note = ($("visitNoteInput").value || "").trim();
-
-      const newTok = {
-        id: docId,
-        dateKey: today,
-        tokenNumber: nextNum,
-        tokenCode,
-        visitorName,
-        purpose,
-        note,
-        status: "waiting",
-        createdAt: new Date().toISOString()
-      };
-
-      try {
-        await upsertTokenDoc(newTok);
-        $("visitorNameInput").value = "";
-        $("visitNoteInput").value = "";
-        $("issueStatusMsg").textContent = `ටෝකන් ${tokenCode} නිකුත් කරන ලදී (${purpose}).`;
-      } catch (err) {
-        console.error("Issue token error:", err);
-        alert("ටෝකනය නිකුත් කිරීමේදී දෝෂයක් ඇති විය: " + (err?.code || err?.message || ""));
-      }
-    });
-
-    $("callNextTokenBtn").addEventListener("click", async () => {
-      const sorted = [...tokens].sort((a, b) => Number(a.tokenNumber || 0) - Number(b.tokenNumber || 0));
-      const cur = sorted.find(t => t.status === "serving");
-      const nxt = sorted.find(t => t.status === "waiting");
-      if (!cur && !nxt) {
-        alert("කැඳවීමට ටෝකන් නොමැත.");
-        return;
-      }
-      try {
-        if (cur) {
-          await upsertTokenDoc({ ...cur, status: "completed", completedAt: new Date().toISOString() });
-        }
-        if (nxt) {
-          await upsertTokenDoc({ ...nxt, status: "serving", calledAt: new Date().toISOString() });
-        }
-      } catch (err) {
-        console.error("Call next error:", err);
-        alert("ඊළඟ ටෝකනය කැඳවීමේදී දෝෂයක් ඇති විය: " + (err?.code || err?.message || ""));
-      }
-    });
-
-    $("skipTokenBtn").addEventListener("click", async () => {
-      const sorted = [...tokens].sort((a, b) => Number(a.tokenNumber || 0) - Number(b.tokenNumber || 0));
-      const cur = sorted.find(t => t.status === "serving");
-      if (!cur) {
-        alert("දැනට කැඳවා ඇති ටෝකනයක් නොමැත.");
-        return;
-      }
-      const nxt = sorted.find(t => t.status === "waiting");
-      try {
-        await upsertTokenDoc({ ...cur, status: "skipped", skippedAt: new Date().toISOString() });
-        if (nxt) {
-          await upsertTokenDoc({ ...nxt, status: "serving", calledAt: new Date().toISOString() });
-        }
-      } catch (err) {
-        console.error("Skip token error:", err);
-        alert("ටෝකනය මඟහැරීමේදී දෝෂයක් ඇති විය: " + (err?.code || err?.message || ""));
-      }
-    });
-
-    $("tokenControlBody").addEventListener("click", async e => {
-      const btn = e.target.closest("[data-call-token]");
-      if (!btn) return;
-      const targetId = btn.getAttribute("data-call-token");
-      const cur = tokens.find(t => t.status === "serving");
-      const target = tokens.find(t => t.id === targetId);
-      if (!target) return;
-      try {
-        if (cur && cur.id !== target.id) {
-          await upsertTokenDoc({ ...cur, status: "completed", completedAt: new Date().toISOString() });
-        }
-        await upsertTokenDoc({ ...target, status: "serving", calledAt: new Date().toISOString() });
-      } catch (err) {
-        console.error("Direct call token error:", err);
-        alert("ටෝකනය කැඳවීමේදී දෝෂයක් ඇති විය: " + (err?.code || err?.message || ""));
-      }
-    });
-
-    $("resetTokensBtn").addEventListener("click", async () => {
-      if (!confirm("අද දින ටෝකන් සියල්ල Reset කරන්නද?")) return;
-      const today = getTodayKey();
-      try {
-        await ensureSignedIn();
-        const snap = await db.collection(COL_TOKENS).where("dateKey", "==", today).get();
-        const batch = db.batch();
-        snap.forEach(d => batch.delete(d.ref));
-        await batch.commit();
-        $("issueStatusMsg").textContent = "අද දින ටෝකන් Reset කරන ලදී.";
-      } catch (err) {
-        console.error("Reset tokens error:", err);
-        alert("Reset කිරීමේදී දෝෂයක් ඇති විය: " + (err?.code || err?.message || ""));
-      }
-    });
-
     function renderDraftSharedList() {
       const host = $("sharedItemList");
       if (!host) return;
@@ -887,7 +624,7 @@
     $("addSharedItemBtn").addEventListener("click", () => {
       const val = ($("newSharedItemInput").value || "").trim();
       if (!val) {
-        alert("සේවාවක් හෝ කාරණයක් ලියන්න.");
+        alert("සේවාවක් ලියන්න.");
         return;
       }
       if (!draftSharedItems.includes(val)) {
@@ -915,7 +652,7 @@
     $("saveSharedPopupBtn").addEventListener("click", async () => {
       const cleaned = normalizeSharedItems(draftSharedItems);
       if (!cleaned.length) {
-        alert("අවම වශයෙන් එක් අයිතමයක්වත් තිබිය යුතුයි.");
+        alert("අවම වශයෙන් එක් සේවාවක්වත් තිබිය යුතුයි.");
         return;
       }
       try {
@@ -925,9 +662,8 @@
           updatedAt: Date.now()
         }, { merge: true });
         sharedItems = [...cleaned];
-        renderPurposeDropdown();
         closeSharedModal();
-        alert("සේවා / පැමිණි කාරණා ලැයිස්තුව Firestore වෙත සුරකින ලද අතර ඇප් එකට Sync විය.");
+        alert("සේවා ලැයිස්තුව Firestore වෙත සුරකින ලද අතර ඇප් එකට Sync විය.");
       } catch (err) {
         console.error("Failed saving shared services:", err);
         alert("Firestore වෙත Sync කිරීමේදී දෝෂයක් ඇති විය: " + (err?.code || err?.message || ""));
@@ -963,9 +699,7 @@
 
     $("printBtn").addEventListener("click", () => window.print());
 
-    renderPurposeDropdown();
     renderDashboard();
-    renderTokensUI();
 
     db.collection(COL_RECORDS).onSnapshot((snap) => {
       $("liveDot").classList.remove("warn");
@@ -978,17 +712,9 @@
       $("liveText").innerHTML = 'දෝෂයකි · <span class="ta-txt">பிழை</span> · <span class="en-txt">Error</span>';
     });
 
-    db.collection(COL_TOKENS).where("dateKey", "==", getTodayKey()).onSnapshot((snap) => {
-      tokens = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderTokensUI();
-    }, (err) => {
-      console.error("Tokens snapshot error:", err);
-    });
-
     SERVICE_CONFIG_REF.onSnapshot((snap) => {
-      if (snap.exists && Array.isArray(snap.data().services)) {
+      if (snap.exists() && Array.isArray(snap.data().services)) {
         sharedItems = normalizeSharedItems(snap.data().services);
-        renderPurposeDropdown();
         if ($("sharedListModal").classList.contains("show")) {
           draftSharedItems = [...sharedItems];
           renderDraftSharedList();
