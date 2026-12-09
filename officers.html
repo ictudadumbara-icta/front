@@ -3,185 +3,389 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>නිලධාරීන්ගේ කාර්යාල පැමිණීම — උඩදුම්බර ප්‍රාදේශීය ලේකම් කාර්යාලය</title>
+<title>නිලධාරී පැමිණීම · Officers Availability</title>
 <style>
   :root {
-    --bg: #f4f7fb;
+    --bg: #eef2f7;
     --panel: #ffffff;
     --ink: #172033;
-    --muted: #65728a;
-    --line: #dce3ee;
-    --header-bg: #123b68;
+    --muted: #5e6b82;
+    --blue: #155eef;
+    --header-start: #0f355e;
+    --header-end: #155eef;
     --green: #15803d;
-    --green-bg: #dcfce7;
     --red: #b91c1c;
-    --red-bg: #fee2e2;
+    --amber: #f59e0b;
+    --soft-bg: #f5f8fc;
+    --line: #dbe3ef;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--ink);
-    font-family: system-ui, "Noto Sans Sinhala", "Iskoola Pota", sans-serif;
+    font-family: system-ui, "Noto Sans Sinhala", "Iskoola Pota", "Noto Sans Tamil", "Latha", sans-serif;
   }
+  .ta-txt { font-size: 0.8em; font-weight: 500; }
+  .en-txt { font-size: 0.84em; font-weight: 600; opacity: 0.9; }
+
   header {
-    padding: 22px clamp(16px, 4vw, 44px);
-    background: var(--header-bg);
-    color: #fff;
-    text-align: center;
-  }
-  header h1 { font-size: clamp(1.25rem, 3vw, 1.85rem); margin: 0 0 6px; }
-  header p { margin: 0; color: #d7e6ff; font-size: 0.95rem; }
-  .container {
-    max-width: 780px;
-    margin: 26px auto;
-    padding: 0 16px 40px;
-  }
-  .meta-bar {
+    background: linear-gradient(135deg, var(--header-start) 0%, #134786 55%, var(--header-end) 100%);
+    color: #ffffff;
+    padding: 16px clamp(16px, 3vw, 36px);
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 14px;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 14px;
-    font-size: 0.88rem;
-    color: var(--muted);
+    box-shadow: 0 8px 24px rgba(15, 53, 94, 0.16);
   }
-  .live-dot {
-    display: inline-block;
+  header h1 {
+    margin: 0 0 4px;
+    font-size: clamp(1.15rem, 2vw, 1.55rem);
+    font-weight: 800;
+  }
+  header p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.9rem;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+  }
+  .dot {
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: var(--green);
-    margin-right: 6px;
+    background: #4ade80;
+    box-shadow: 0 0 8px #4ade80;
+  }
+  .dot.warn {
+    background: var(--amber);
+    box-shadow: none;
+  }
+  .nav-link {
+    color: #ffffff;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 650;
+  }
+  .nav-link:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
+
+  .container {
+    max-width: 960px;
+    margin: auto;
+    padding: 22px clamp(14px, 3vw, 28px) 44px;
   }
   .card {
     background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 6px 18px rgba(23, 32, 51, 0.04);
   }
-  .officer-item {
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.5;
+    margin: 0 0 16px;
+  }
+
+  .officer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .officer-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--line);
     gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    background: var(--soft-bg);
   }
-  .officer-item:last-child { border-bottom: none; }
   .officer-title {
-    font-size: 1.05rem;
-    font-weight: 650;
+    font-size: 1.02rem;
+    font-weight: 750;
   }
-  .badge {
-    padding: 7px 18px;
-    border-radius: 99px;
+  .toggle-group {
+    display: flex;
+    gap: 8px;
+  }
+  .t-btn {
+    border: 1.5px solid var(--line);
+    background: #ffffff;
+    color: var(--ink);
+    padding: 9px 16px;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  .t-btn.active-yes {
+    background: var(--green);
+    border-color: var(--green);
+    color: #ffffff;
+  }
+  .t-btn.active-no {
+    background: var(--red);
+    border-color: var(--red);
+    color: #ffffff;
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+  }
+  .btn {
+    border: 1.5px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    padding: 10px 16px;
+    border-radius: 11px;
+    font: inherit;
     font-weight: 700;
-    font-size: 0.95rem;
-    min-width: 84px;
-    text-align: center;
+    cursor: pointer;
   }
-  .badge.present {
-    background: var(--green-bg);
+  .btn.primary {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #ffffff;
+  }
+  .status-msg {
+    margin-top: 12px;
+    font-size: 0.92rem;
+    font-weight: 700;
     color: var(--green);
-    border: 1px solid #86efac;
-  }
-  .badge.absent {
-    background: var(--red-bg);
-    color: var(--red);
-    border: 1px solid #fca5a5;
-  }
-  footer {
-    text-align: center;
-    color: var(--muted);
-    font-size: 0.82rem;
-    margin-top: 22px;
   }
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<header>
-  <h1>උඩදුම්බර ප්‍රාදේශීය ලේකම් කාර්යාලය</h1>
-  <p>ප්‍රධාන නිලධාරීන්ගේ කාර්යාලයේ සිටීමේ තත්ත්වය (සජීවී යාවත්කාලීනය)</p>
-</header>
+  <header>
+    <div>
+      <h1>නිලධාරී පැමිණීම · <span class="ta-txt">அதிகாரிகள் வருகை</span> · <span class="en-txt">OFFICERS</span></h1>
+      <p>උඩදුම්බර ප්‍රාදේශීය ලේකම් කාර්යාලය · සවස 16:30 ට ස්වයංක්‍රීයව Reset වේ</p>
+    </div>
+    <div class="header-right">
+      <div class="live-pill">
+        <span class="dot warn" id="liveDot"></span>
+        <span id="liveText">සම්බන්ධ වෙමින් · <span class="ta-txt">இணைக்கிறது</span> · <span class="en-txt">Connecting</span></span>
+      </div>
+      <a class="nav-link" href="dashboard.html">📊 Dashboard</a>
+    </div>
+  </header>
 
-<main class="container">
-  <div class="meta-bar">
-    <span><span class="live-dot"></span><span id="connStatus">සම්බන්ධ වෙමින්...</span></span>
-    <span id="lastUpdated">අවසන් යාවත්කාලීනය: —</span>
-  </div>
+  <main class="container">
+    <section class="card">
+      <h3>👔 කාර්යාලයේ සිටින නිලධාරීන් තත්ත්වය</h3>
+      <p class="sub">
+        සෑම දිනකම සවස <b>16:30 (4:30 PM)</b> ට සියලුම නිලධාරීන්ගේ තත්ත්වය ස්වයංක්‍රීයව <b>නැත</b> ලෙස Reset වේ.
+      </p>
 
-  <div class="card" id="officerBoard"></div>
+      <div class="officer-list" id="officerList"></div>
 
-  <footer>තොරතුරු තාක්ෂණ අංශය · උඩදුම්බර ප්‍රාදේශීය ලේකම් කාර්යාලය</footer>
-</main>
+      <div class="actions">
+        <button type="button" class="btn primary" id="saveOfficersBtn">සුරකින්න & Sync කරන්න</button>
+        <button type="button" class="btn" id="resetNowBtn">සියල්ල "නැත" කරන්න</button>
+      </div>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-  import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+      <div class="status-msg" id="statusMsg"></div>
+    </section>
+  </main>
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyD0D2QPhkeqDN5Sge7vV3rUMS1rTJX-dek",
-    authDomain: "udadumbara-reception-system.firebaseapp.com",
-    projectId: "udadumbara-reception-system",
-    storageBucket: "udadumbara-reception-system.firebasestorage.app",
-    messagingSenderId: "894735565191",
-    appId: "1:894735565191:android:bef8688ee10e80c0945322"
-  };
+  <script>
+  (() => {
+    "use strict";
 
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+    const firebaseConfig = {
+      apiKey: "AIzaSyD0D2QPhkeqDN5Sge7vV3rUMS1rTJX-dek",
+      authDomain: "udadumbara-reception-system.firebaseapp.com",
+      projectId: "udadumbara-reception-system",
+      storageBucket: "udadumbara-reception-system.firebasestorage.app",
+      messagingSenderId: "894735565191",
+      appId: "1:894735565191:android:bef8688ee10e80c0945322"
+    };
 
-  const OFFICERS = [
-    'ප්‍රාදේශීය ලේකම්',
-    'සහකාර ප්‍රාදේශීය ලේකම්',
-    'ගණකාධිකාරී',
-    'සහකාර අධ්‍යක්ෂ(සැළසුම්)',
-    'පරිපාලන නිලධාරී',
-    'පරිපාලන ග්‍රාම නිලධාරී',
-    'අතිරේක දිස්ත්‍රීක් රෙජිස්ට්‍රාර්'
-  ];
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
 
-  const board = document.getElementById('officerBoard');
+    const auth = firebase.auth();
+    const db = firebase.firestore();
 
-  function escapeHTML(s) {
-    return String(s ?? '').replace(/[&<>"']/g, c => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-  }
+    const authReadyPromise = auth.signInAnonymously().catch(err => {
+      console.warn("Anonymous auth warning:", err);
+    });
 
-  function renderOfficers(officersMap = {}) {
-    board.innerHTML = OFFICERS.map(name => {
-      const val = officersMap[name];
-      const isPresent = val === 'ඇත' || val === true;
-      return `
-        <div class="officer-item">
-          <span class="officer-title">${escapeHTML(name)}</span>
-          <span class="badge ${isPresent ? 'present' : 'absent'}">${isPresent ? 'ඇත' : 'නැත'}</span>
-        </div>
-      `;
-    }).join('');
-  }
-
-  renderOfficers({});
-
-  onSnapshot(doc(db, "officer_status", "ududumbara"), (snap) => {
-    document.getElementById('connStatus').textContent = 'සජීවීව සම්බන්ධයි';
-    if (snap.exists()) {
-      const data = snap.data();
-      renderOfficers(data.officers || {});
-      if (data.updatedAt) {
-        const dt = new Date(data.updatedAt);
-        document.getElementById('lastUpdated').textContent =
-          'අවසන් යාවත්කාලීනය: ' + (isNaN(dt) ? data.updatedAt : dt.toLocaleString('si-LK'));
+    async function ensureSignedIn() {
+      if (!auth.currentUser) {
+        await authReadyPromise;
       }
     }
-  }, (err) => {
-    console.error(err);
-    document.getElementById('connStatus').textContent = 'සම්බන්ධතා දෝෂයකි';
-  });
-</script>
+
+    const OFFICER_DOC_REF = db.collection("officer_status").doc("ududumbara");
+    const RESET_SLOT_KEY = "ds_officer_reset_slot_v1";
+
+    const OFFICERS = [
+      { id: "ds", label: "ප්‍රාදේශීය ලේකම් (Divisional Secretary)" },
+      { id: "ads", label: "සහකාර ප්‍රාදේශීය ලේකම් (Assistant Divisional Secretary)" },
+      { id: "acc", label: "ගණකාධිකාරී (Accountant)" },
+      { id: "ao", label: "පරිපාලන නිලධාරී (Administrative Officer)" },
+      { id: "ao_gn", label: "පරිපාලන ග්‍රාම නිලධාරී (Administrative Grama Niladhari)" },
+      { id: "land", label: "ඉඩම් අංශය (Land Branch)" },
+      { id: "sso", label: "සමාජ සේවා නිලධාරී (Social Services Officer)" },
+      { id: "reg", label: "උප්පැන්න / විවාහ / මරණ රෙජිස්ට්‍රාර් (Registrar)" }
+    ];
+
+    let officerStatus = {};
+    OFFICERS.forEach(o => { officerStatus[o.id] = false; });
+
+    const $ = id => document.getElementById(id);
+
+    function getResetSlot(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      const mins = dateObj.getHours() * 60 + dateObj.getMinutes();
+      const period = mins >= (16 * 60 + 30) ? "AFTER_1630" : "BEFORE_1630";
+      return `${y}-${m}-${d}_${period}`;
+    }
+
+    function normalizeOfficers(raw) {
+      const out = {};
+      OFFICERS.forEach(o => {
+        out[o.id] = Boolean(raw && raw[o.id]);
+      });
+      return out;
+    }
+
+    function renderOfficers() {
+      const host = $("officerList");
+      host.innerHTML = OFFICERS.map(o => {
+        const isYes = Boolean(officerStatus[o.id]);
+        return `
+          <div class="officer-row">
+            <div class="officer-title">${o.label}</div>
+            <div class="toggle-group">
+              <button type="button" class="t-btn ${isYes ? "active-yes" : ""}" data-off="${o.id}" data-val="1">ඇත</button>
+              <button type="button" class="t-btn ${!isYes ? "active-no" : ""}" data-off="${o.id}" data-val="0">නැත</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function saveOfficers(msgText = "නිලධාරී පැමිණීම සුරකින ලද අතර ඇප් එකට Sync විය.") {
+      const slot = getResetSlot(new Date());
+      try {
+        await ensureSignedIn();
+        await OFFICER_DOC_REF.set({
+          officers: officerStatus,
+          resetSlot: slot,
+          updatedAt: Date.now()
+        }, { merge: true });
+        try { localStorage.setItem(RESET_SLOT_KEY, slot); } catch (e) {}
+        $("statusMsg").textContent = msgText;
+      } catch (err) {
+        console.error("Officer save error:", err);
+        alert("සුරැකීමේදී දෝෂයක් ඇති විය: " + (err?.code || err?.message || ""));
+      }
+    }
+
+    async function checkAutoReset1630(remoteSlot = "") {
+      const currentSlot = getResetSlot(new Date());
+      let localSlot = "";
+      try { localSlot = localStorage.getItem(RESET_SLOT_KEY) || ""; } catch (e) {}
+
+      const effectiveSlot = remoteSlot || localSlot;
+      if (!effectiveSlot) {
+        try { localStorage.setItem(RESET_SLOT_KEY, currentSlot); } catch (e) {}
+        return false;
+      }
+
+      if (effectiveSlot !== currentSlot) {
+        officerStatus = normalizeOfficers({});
+        renderOfficers();
+        await saveOfficers("16:30 ට නිලධාරී පැමිණීම ස්වයංක්‍රීයව Reset විය.");
+        return true;
+      }
+      return false;
+    }
+
+    $("officerList").addEventListener("click", async e => {
+      const btn = e.target.closest("[data-off]");
+      if (!btn) return;
+      const id = btn.getAttribute("data-off");
+      const val = btn.getAttribute("data-val") === "1";
+      officerStatus[id] = val;
+      renderOfficers();
+      await saveOfficers();
+    });
+
+    $("saveOfficersBtn").addEventListener("click", () => saveOfficers());
+
+    $("resetNowBtn").addEventListener("click", async () => {
+      officerStatus = normalizeOfficers({});
+      renderOfficers();
+      await saveOfficers("සියලුම නිලධාරීන්ගේ තත්ත්වය 'නැත' ලෙස සකසන ලදී.");
+    });
+
+    renderOfficers();
+    checkAutoReset1630();
+    setInterval(() => checkAutoReset1630(), 30000);
+
+    OFFICER_DOC_REF.onSnapshot(async (snap) => {
+      $("liveDot").classList.remove("warn");
+      $("liveText").innerHTML = 'සජීවීයි · <span class="ta-txt">நேரலை</span> · <span class="en-txt">Live</span>';
+      if (snap.exists()) {
+        const data = snap.data() || {};
+        const wasReset = await checkAutoReset1630(data.resetSlot || "");
+        if (!wasReset && data.officers) {
+          officerStatus = normalizeOfficers(data.officers);
+          if (data.resetSlot) {
+            try { localStorage.setItem(RESET_SLOT_KEY, data.resetSlot); } catch (e) {}
+          }
+          renderOfficers();
+        }
+      }
+    }, (err) => {
+      console.error("Officer snapshot error:", err);
+      $("liveDot").classList.add("warn");
+      $("liveText").innerHTML = 'දෝෂයකි · <span class="ta-txt">பிழை</span> · <span class="en-txt">Error</span>';
+    });
+  })();
+  </script>
 </body>
 </html>
